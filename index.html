@@ -44,26 +44,38 @@ h1,h2,h3{margin:.2em 0 .5em}
 .pcard .role{font-size:12px;color:var(--mut);min-height:16px}
 .badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--chip);border:1px solid var(--line);margin:2px 2px 0 0}
 .badge.gold{background:#f7e3a1;color:#4a3600}.badge.red{background:#f6c9cb;color:#6d0d12}
-/* idea words */
-.words{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
-.word{border:2px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;background:var(--panel);font-weight:800;font-size:clamp(15px,3.4vw,22px);word-break:break-all}
-.word .no{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.word.mine{outline:3px solid #7a5fd0}.word.ans{border-color:var(--ok);background:#dff3e7;color:#0d4d2c}
-body.dark .word.ans{background:#123626;color:#bff0d4}
+/* idea words: thought card like the real white card */
+.thoughtwrap{display:flex;justify-content:center;margin:12px 0}
+.thought{width:min(430px,100%);background:#f8f6ef;color:#151515;border:2px solid #222;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.28);padding:14px 22px 12px;text-align:center}
+.thought .door{height:34px}
+.thought .tname{font-size:12px;letter-spacing:.45em;color:#555;margin:2px 0 8px}
+.word{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid #ddd6c6;border-radius:8px;padding:9px 10px;background:transparent;color:#151515;font-weight:700;font-size:clamp(17px,4.4vw,23px);text-align:left}
+.word .no{font-size:14px;color:#666;font-weight:400;min-width:20px}
+.word .w{flex:1}
+.word.mine{outline:3px solid #7a5fd0}
+.word.ans{background:#dff3e7;color:#0d4d2c}
 .word.target{box-shadow:0 0 0 3px var(--bad) inset}
-.polln{font-size:12px;color:var(--mut);font-weight:400;display:block;min-height:15px}
+.word .tag{font-size:12px;background:var(--bad);color:#fff;border-radius:999px;padding:1px 8px}
+.polln{font-size:12px;color:#777;font-weight:400}
+.thought .sign{font-family:cursive;font-size:19px;color:#333;margin-top:8px;transform:rotate(-3deg)}
 /* memory cards */
 .memrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 6px}
-.mem{position:relative;width:118px;height:160px;border-radius:10px;border:2px solid #222;background:#f7f4ec;color:#111;overflow:hidden;flex:0 0 auto;box-shadow:0 4px 10px rgba(0,0,0,.25)}
-.mem .bg{position:absolute;inset:0}
-.mem .ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;filter:grayscale(1) contrast(1.25)}
-.mem .ico2{position:absolute;right:6px;bottom:4px;font-size:30px;filter:grayscale(1) contrast(1.25)}
-.mem .frame{position:absolute;inset:6px;border:1.5px solid rgba(0,0,0,.55);border-radius:6px;pointer-events:none}
-.mem.down{background:repeating-linear-gradient(45deg,#222 0 10px,#333 10px 20px)}
-.mem.down .ico,.mem.down .ico2,.mem.down .bg{display:none}
+.mem{position:relative;width:118px;height:160px;border-radius:10px;border:2px solid #222;background:#f8f6ef;color:#111;overflow:hidden;flex:0 0 auto;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.mem svg.art{position:absolute;inset:0;width:100%;height:100%}
 .mem.pick{outline:4px solid var(--gold)}
-.mem .ord{position:absolute;top:4px;left:4px;background:var(--gold2);color:#241a00;font-weight:900;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;z-index:2}
-.hand .mem{cursor:pointer}
+.mem.focus{outline:4px solid #7a5fd0}
+.mem .ord{position:absolute;top:4px;left:4px;background:var(--gold2);color:#241a00;font-weight:900;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;z-index:3}
+.hand .mem{width:82px;height:112px;cursor:pointer}
+.stage{position:relative;height:460px;margin:10px 0;border:2.5px dashed #8a8272;border-radius:16px;overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.55),transparent 65%),repeating-linear-gradient(0deg,transparent 0 46px,rgba(0,0,0,.05) 46px 47px),repeating-linear-gradient(90deg,transparent 0 46px,rgba(0,0,0,.05) 46px 47px),#e9e2d2}
+body.dark .stage{background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.10),transparent 65%),#23211c}
+.stage .stagelabel{position:absolute;top:8px;left:12px;font-size:13px;color:#6d6552;letter-spacing:.2em;pointer-events:none}
+body.dark .stage .stagelabel{color:#b7ad94}
+.stage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#6d6552;text-align:center;padding:20px}
+.stage .mem{position:absolute;cursor:grab;touch-action:none}
+.stage .mem:active{cursor:grabbing}
+.rothandle{position:absolute;top:3px;right:3px;width:32px;height:32px;border-radius:50%;background:#151515;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:4;cursor:grab;touch-action:none;border:2px solid #f8f6ef;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.stagectl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:8px 0}
+.stagectl input[type=range]{width:min(300px,62vw)}
 .cardctl{display:flex;gap:4px;justify-content:center;margin-top:4px}
 .cardctl button{padding:2px 7px;font-size:12px;border-radius:7px}
 .slot{text-align:center}
@@ -80,16 +92,24 @@ details.rules .body{line-height:1.8;padding:0 10px 12px}
 .seatgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 @media(max-width:640px){
  .players{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
- .words{gap:5px}.word{padding:9px 2px}
- .mem{width:86px;height:118px}.mem .ico{font-size:42px}.mem .ico2{font-size:22px}
+ .thought{padding:12px 14px 10px}
+ .stage{height:390px}
+ .stage .mem{width:92px;height:126px}
+ .hand .mem{width:72px;height:98px}
  .wrap{padding:8px 8px 34px}
 }
 </style></head><body>
 <div id="app"></div>
 <script>
 "use strict";
-/* ===== 資料：思想牌 37 張（原創詞組）、記憶牌 60 張（原創黑白拼貼） ===== */
+/* ===== 資料：思想牌 37 張（前 6 張為截圖中的真詞，其餘原創詞組）、記憶牌 60 張（黑白手繪風原創圖案） ===== */
 var IDEAS=[
+[["天堂","光 夢"],["破壞","火 死亡"],["現在","時間 眼"],["幸福","愛 光"],["地震","自然 死亡"]],
+[["決心","身體 光"],["誕生","身體 光"],["自製的","家 身體"],["哀悼","死亡 夜"],["運氣","運氣 夢"]],
+[["優雅","臉 身體"],["自閉症","臉 影"],["被動","身體 影"],["回憶","夢 時間"],["夢境","夢 夜"]],
+[["爆發","火 身體"],["孤獨的快樂","夜 夢"],["愛","愛 身體"],["誘惑","愛 秘密"],["戀物癖","愛 秘密"]],
+[["謀殺","死亡 秘密"],["禁忌之愛","愛 秘密"],["覺醒","光 眼"],["性困擾","身體 影"],["支持","家 愛"]],
+[["惡夢","夢 夜"],["痛苦","身體 影"],["偷窺狂","眼 秘密"],["失敗","影 時間"],["超然","天空 空"]],
 [["虛無","空 夜"],["香水","香 身體"],["焦點","眼 光"],["極端","火 邊界"],["性對象","愛 身體"]],
 [["地獄","火 死亡"],["罪惡","影 秘密"],["天堂","光 夢"],["審判","權力 眼"],["救贖","光 愛"]],
 [["童年","家 夢"],["母親","家 愛"],["秘密基地","家 秘密"],["玩具","家 夢"],["長大","時間 身體"]],
@@ -127,7 +147,8 @@ var IDEAS=[
 [["藝術","夢 光"],["畫布","夢 臉"],["雕像","身體 時間"],["博物館","城市 時間"],["靈感","夢 光"]],
 [["運氣","運氣 夢"],["骰子","運氣 城市"],["命運","時間 夢"],["巧合","運氣 眼"],["詛咒","影 秘密"]],
 [["家","家 光"],["屋頂","家 天空"],["地下室","家 影"],["窗戶","家 眼"],["樓梯","家 門"]]
-];
+]
+IDEAS=IDEAS.slice(0,37);
 var MOTIFS=[
 ["👁️","眼 光"],["🌙","夜 夢"],["🔑","門 秘密"],["🕯️","火 夜"],["🐺","自然 夜"],["🏠","家 光"],["⏰","時間 城市"],["💀","死亡 影"],["❤️","愛 身體"],["👑","權力 光"],
 ["🌊","水 旅行"],["🪞","眼 臉"],["🎭","臉 秘密"],["🪽","天空 身體"],["🍬","食物 愛"],["🌲","自然 影"],["🏙️","城市 光"],["🎹","聲音 家"],["💰","權力 城市"],["⚔️","火 死亡"],
@@ -137,9 +158,49 @@ var MOTIFS=[
 ["🚂","旅行 城市"],["🏥","身體 城市"],["🎪","城市 光"],["🗽","城市 權力"],["🌋","火 自然"],["🏝️","水 夢"],["🧸","家 夢"],["📚","秘密 時間"],["🔮","夢 秘密"],["🎈","天空 夢"]
 ];
 var MEMORIES=MOTIFS.map(function(m,i){return{id:i,ico:m[0],ico2:MOTIFS[(i*7+13)%60][0],tags:m[1].split(" "),seed:i};});
-function memBg(seed){var s=seed*37%360;return '<svg class="bg" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" fill="#f7f4ec"/><circle cx="'+(20+seed*13%60)+'" cy="'+(25+seed*17%40)+'" r="'+(14+seed%12)+'" fill="none" stroke="#222" stroke-width="2"/><path d="M0 '+(100+seed%30)+' Q50 '+(60+seed%40)+' 100 '+(105+seed%25)+'" fill="none" stroke="#444" stroke-width="2"/><path d="M'+(seed*11%80)+' 140 L'+(30+seed*7%60)+' 0" stroke="#999" stroke-width="1.5"/><g transform="rotate('+s+' 50 70)"><rect x="42" y="8" width="16" height="16" fill="none" stroke="#222"/></g></svg>';}
-function memHtml(id,opt){opt=opt||{};var m=MEMORIES[id];var rot=opt.rot||0;
- return '<div class="mem'+(opt.down?" down":"")+(opt.pick?" pick":"")+'" style="transform:rotate('+rot+'deg) translateY('+(opt.dy||0)+'px);z-index:'+(opt.z||1)+'" '+(opt.attrs||"")+'>'+(opt.ord?'<span class="ord">'+opt.ord+'</span>':"")+memBg(m.seed)+'<div class="ico">'+m.ico+'</div><div class="ico2">'+m.ico2+'</div><div class="frame"></div></div>';}
+function memArt(id){
+ var v=Math.floor(id/12), sc=id%12;
+ var hatch='<g stroke="#111" stroke-width="1" opacity=".55">';
+ for(var i=0;i<5;i++){var y=104+i*6+v*2;hatch+='<path d="M8 '+y+' l'+(18+((id*7+i*11)%26))+' -4"/>';}
+ hatch+='</g>';
+ var dots='<g fill="#111">';
+ for(var j=0;j<6;j++){dots+='<circle cx="'+(10+((id*17+j*23)%80))+'" cy="'+(10+((id*29+j*19)%34))+'" r="'+(1.2+(j%3)*.7)+'"/>';}
+ dots+='</g>';
+ var S=[
+ /* house-boat */ '<g transform="rotate(-8 50 62)"><path d="M24 34 L50 16 L78 34 L72 34 L72 76 L30 76 L30 34 Z"/><path d="M40 76 L40 50 L56 50 L56 76 M34 42 h10 M60 42 h9"/><circle cx="66" cy="26" r="3" fill="#111"/></g><path d="M14 92 Q30 82 46 92 T78 92 T96 90"/><path d="M20 104 Q36 96 52 104 T86 102"/>',
+ /* patterned vase */ '<path d="M36 18 h28 M38 18 q-8 18 -4 36 q3 16 10 30 q4 10 2 24 l4 12 h10 l3-12 q-2-14 3-24 q7-14 10-30 q4-18 -4-36"/><path d="M34 44 q16 8 34 0 M35 66 q15 8 32 0 M40 92 q10 6 22 0"/><g fill="#111"><circle cx="44" cy="34" r="2"/><circle cx="56" cy="34" r="2"/><circle cx="50" cy="56" r="2"/><circle cx="43" cy="80" r="2"/><circle cx="58" cy="80" r="2"/></g><path d="M62 70 q14 4 10 18 q-2 8 -10 8"/>',
+ /* legs, box head */ '<rect x="38" y="12" width="26" height="24" transform="rotate(10 51 24)"/><circle cx="51" cy="24" r="4"/><path d="M51 36 v12 M30 52 h42 l4 16 H26 Z"/><path d="M34 68 v44 q0 8 8 8 M62 68 v44 q0 8 -8 8 M32 68 l-4 46 M66 68 l4 46"/><ellipse cx="50" cy="130" rx="17" ry="4" fill="#111"/>',
+ /* face and eye */ '<path d="M30 14 h44 v88 q0 20 -22 24 q-22 -4 -22 -24 Z"/><path d="M30 14 h16 v70 H30 Z" fill="#111"/><ellipse cx="58" cy="52" rx="17" ry="10"/><circle cx="58" cy="52" r="6" fill="#111"/><path d="M50 42 L42 24 M58 42 L54 22"/><path d="M70 66 q8 10 2 16 M48 102 q14 -8 26 0 q-12 10 -26 0" fill="#111"/><path d="M84 14 l8 12 H80 Z" fill="#111"/>',
+ /* bird with cube */ '<path d="M18 96 q26 14 58 4 l14 -8 -16 -4 q-4 -22 -26 -28 q-24 -4 -34 18 q-6 12 4 18Z"/><rect x="42" y="52" width="34" height="34" transform="rotate(8 59 69)"/><path d="M42 60 l34 18 M76 60 L44 84"/><circle cx="60" cy="66" r="4" fill="#111"/><path d="M28 78 l-14 -6 10 14 M84 104 q6 12 -2 20 M70 108 q2 12 -6 18"/>',
+ /* caterpillar on a string */ '<path d="M72 12 L34 66 M72 12 L90 74"/><path d="M22 70 q18 -14 38 -4 q8 4 4 12 q-4 8 -16 6 q-18 2 -26 -6 q-5 -5 0 -8Z"/><path d="M34 62 q2 10 0 20 M46 60 q3 10 1 22 M58 62 q3 8 1 18"/><circle cx="28" cy="70" r="2.5" fill="#111"/><path d="M18 112 q32 -12 64 0"/>',
+ /* door silhouette */ '<path d="M28 124 V46 q0 -30 22 -30 q22 0 22 30 v78 Z"/><path d="M38 124 V50 q0 -20 12 -20 q12 0 12 20 v74 Z" fill="#111"/><circle cx="58" cy="82" r="3" fill="#f8f6ef"/><path d="M14 124 h72 M20 132 h60"/>',
+ /* lightbulb head */ '<path d="M66 20 a34 34 0 1 0 8 58 l-4 18 h-16 l-6 -14 q-24 -8 -24 -34 q0 -24 24 -30 q10 -2 18 2Z"/><path d="M44 96 h24 M46 106 h20 M50 116 h12"/><path d="M50 62 v22 M38 52 h24 M42 44 l6 8 M62 44 l-6 8"/><circle cx="50" cy="38" r="3" fill="#111"/>',
+ /* split moon face */ '<circle cx="50" cy="64" r="42"/><path d="M50 22 a42 42 0 0 1 0 84 q18 -20 0 -42 q-18 -22 0 -42Z" fill="#111"/><ellipse cx="34" cy="56" rx="6" ry="3"/><ellipse cx="66" cy="56" rx="6" ry="3" fill="#f8f6ef"/><path d="M36 88 q14 8 28 0"/><g fill="none"><circle cx="16" cy="22" r="7"/><circle cx="86" cy="116" r="9"/><circle cx="84" cy="20" r="5"/></g>',
+ /* key and eye */ '<ellipse cx="50" cy="44" rx="30" ry="17"/><circle cx="50" cy="44" r="9" fill="#111"/><path d="M50 61 v44 M50 88 h18 M50 102 h13"/><circle cx="50" cy="72" r="9"/><path d="M24 30 l-8 -10 M76 30 l8 -10 M50 22 V8"/>',
+ /* candle and moth */ '<path d="M38 66 h24 v56 H38 Z"/><path d="M38 78 q12 8 24 0 M50 66 v-12"/><path d="M50 28 q12 14 0 26 q-12 -12 0 -26Z" fill="#111"/><path d="M22 40 q-12 -14 -20 -6 q6 14 20 12 M78 40 q12 -14 20 -6 q-6 14 -20 12"/><circle cx="26" cy="48" r="3"/><circle cx="74" cy="48" r="3"/><path d="M26 128 h48"/>',
+ /* stairs to moon */ '<path d="M14 124 h18 v-14 h18 v-14 h18 v-14 h18 v-14"/><path d="M74 30 a20 20 0 1 0 12 34 a16 16 0 1 1 -12 -34Z" fill="#111"/><circle cx="30" cy="34" r="3" fill="#111"/><path d="M18 54 l4 -8 4 8 M44 26 l3 -7 3 7"/>'
+ ];
+ var flip=(v%2)?' transform="translate(100 0) scale(-1 1)"':'';
+ return '<svg class="art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><rect width="100" height="140" fill="#f8f6ef"/>'
+ +dots+'<g'+flip+' fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+S[sc]+'</g>'+hatch
+ +'<rect x="5" y="5" width="90" height="130" fill="none" stroke="#111" stroke-width="1.2" opacity=".6"/></svg>';
+}
+function memBack(){
+ var c='<g fill="none" stroke="#f2efe6" stroke-width="1.6">';
+ [[50,66,30],[20,26,10],[82,24,8],[18,112,11],[84,112,9],[50,20,6]].forEach(function(a){
+  c+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+a[2]+'"/><path d="M'+a[0]+' '+(a[1]-a[2])+' q'+(a[2]*.55)+' '+a[2]+' 0 '+(a[2]*2)+'"/>';
+ });
+ c+='</g>';
+ return '<svg class="art" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice"><rect width="100" height="140" fill="#171717"/>'+c+'</svg>';
+}
+function memHtml(id,opt){opt=opt||{};
+ var style=opt.stage?('left:'+opt.x+'%;top:'+opt.y+'%;transform:translate(-50%,-50%) rotate('+opt.rot+'deg);z-index:'+(opt.z||1))
+   :('transform:rotate('+(opt.rot||0)+'deg);z-index:'+(opt.z||1));
+ return '<div class="mem'+(opt.pick?" pick":"")+(opt.focus?" focus":"")+'" style="'+style+'" '+(opt.attrs||"")+'>'
+ +(opt.ord?'<span class="ord">'+opt.ord+'</span>':"")
+ +(opt.down?memBack():memArt(id))
+ +(opt.handle?'<span class="rothandle" title="拖我旋轉" onpointerdown="startDrag(event,'+id+',\'rot\')">↻</span>':"")
+ +'</div>';}
 /* ===== 共用 ===== */
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -154,7 +215,7 @@ var soundOn=localStorage.getItem("dany-sound")!=="0", volume=+(localStorage.getI
 function beep(f){if(!soundOn||volume<=0)return;try{var C=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());var o=C.createOscillator(),g=C.createGain();o.frequency.value=f||660;g.gain.value=volume/100*0.12;o.connect(g);g.connect(C.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+0.18);o.stop(C.currentTime+0.2)}catch(e){}}
 
 /* ===== 狀態 ===== */
-var C={screen:"home",name:localStorage.getItem("dany-name")||"",code:"",isHost:false,solo:false,mySeat:-1,myId:uid(),peer:null,conns:{},hostConn:null,joining:0,joinCancel:false,msg:"",sheet:null,note:"",localSel:[],localRot:{},localDown:{},chatDraft:""};
+var C={screen:"home",name:localStorage.getItem("dany-name")||"",code:"",isHost:false,solo:false,mySeat:-1,myId:uid(),peer:null,conns:{},hostConn:null,joining:0,joinCancel:false,msg:"",sheet:null,note:"",localSel:[],localPos:{},localDown:{},focusCard:null,chatDraft:""};
 var G=null; /* host authoritative / guest snapshot */
 function defaultSettings(){return{players:5,deck:30,difficulty:"中等",speed:"中"}}
 function newGameState(settings){
@@ -234,10 +295,13 @@ function nextTurn(first){
  logAct("第 "+G.round+" 輪："+seatName(G.active)+" 是行動人格，"+seatName(G.decider)+" 是決定人格。");
  broadcast(); scheduleBots();
 }
-function presentCards(seat,sel,rot,down){
+function presentCards(seat,sel,layout,down){
  if(G.phase!=="arrange"||seat!==G.active)return;
  sel=(sel||[]).filter(function(id){return G.hand.indexOf(id)>=0}).slice(0,7);
- G.presented=sel.map(function(id,i){return{id:id,rot:(rot&&rot[id])||0,down:!!(down&&down[id]),dy:(i%2?6:-2)};});
+ G.presented=sel.map(function(id,i){var L=(layout&&layout[id])||{};
+  if(typeof L==="number")L={rot:L};
+  return{id:id,rot:Math.max(-180,Math.min(180,+L.rot||0)),down:!!(down&&down[id]),
+   x:Math.max(6,Math.min(94,+L.x||(16+i*12))),y:Math.max(10,Math.min(90,+L.y||50)),z:+L.z||(i+1)};});
  /* 用過的記憶牌移出遊戲；未用的留在牌庫並洗勻 */
  G.memDeck=G.memDeck.filter(function(id){return sel.indexOf(id)<0});
  G.used=G.used.concat(sel); G.memDeck=shuffle(G.memDeck);
@@ -304,7 +368,7 @@ function hostAction(seat,a){
    else{t.bot=true;t.connected=false;t.name=t.name+"（機器人接手）";}
    logAct("房主移除了 "+t.name+"。");broadcast();scheduleBots();return;
  }
- if(a.k==="present")presentCards(seat,a.sel,a.rot,a.down);
+ if(a.k==="present")presentCards(seat,a.sel,a.layout,a.down);
  else if(a.k==="poll"&&G.phase==="discuss"&&seat!==G.active){G.poll[seat]=a.idx;broadcast();scheduleBots();}
  else if(a.k==="decide")decide(seat,a.idx);
  else if(a.k==="continue")continueNext(seat);
@@ -349,9 +413,9 @@ function botArrange(seat){
  var take=scored.filter(function(x){return x.s>0}).slice(0,diff==="簡單"?3:5);
  if(!take.length)take=scored.slice(0,2);
  if(isDany&&Math.random()<0.2&&take.length>1)take=take.slice(0,take.length-1);
- var rot={},down={};
- take.forEach(function(x){rot[x.id]=[-8,-4,0,0,4,8][Math.floor(Math.random()*6)];});
- presentCards(seat,take.map(function(x){return x.id}),rot,down);
+ var layout={},down={};
+ take.forEach(function(x,i){layout[x.id]={x:take.length===1?50:16+i*(68/Math.max(1,take.length-1)),y:44+(i%2?14:-8)+Math.random()*8,rot:Math.round(Math.random()*36-18),z:i+1};});
+ presentCards(seat,take.map(function(x){return x.id}),layout,down);
 }
 function botStep(){
  if(!C.isHost||!G||!G.started)return;
@@ -520,10 +584,10 @@ var RULES_HTML='<h3>完整規則</h3><div class="body">'
 +'<p><b>人數：</b>3–8 人，約 30 分鐘。朋友用房間碼加入、不用帳號；房主頁面要保持開啟（隱藏身分只存在房主裝置，房主離線無法由客人接手主持）。</p>'
 +'<p><b>身分：</b>每人秘密抽一張人格牌：只有 1 人是<b>達尼（主人格）</b>，其餘是<b>次人格</b>。次人格要正確溝通 6 次統合成功；達尼要暗中搗蛋讓大家猜錯，而且不能洩漏身分。</p>'
 +'<p><b>準備：</b>記憶牌隨機取 30 張（房主可改 35／40 張變體），思想牌 37 張、選擇牌 1–5。</p>'
-+'<p><b>每輪：</b>①行動人格翻開思想牌（5 個詞公開），秘密抽選擇牌決定題目詞，再秘密抽 7 張記憶牌。②用 0–7 張記憶牌呈現情境：可分散、堆疊、旋轉、部分重疊或蓋牌；未用的牌放回牌庫洗勻，用過的移出遊戲。③其他人格看圖討論（行動人格不能說話或提示，聊天室也會鎖住）。④行動人格右邊的<b>決定人格</b>有最終決定權，宣告答案。⑤公布答案：猜對思想牌放右邊（成功），猜錯放左邊（失敗）。下一輪行動人格往左傳一位，原行動人格成為決定人格。</p>'
++'<p><b>每輪：</b>①行動人格翻開思想牌（5 個詞公開），秘密抽選擇牌決定題目詞，再秘密抽 7 張記憶牌。②用 0–7 張記憶牌在中間牌區呈現情境：拖牌自由移動、重疊，拖牌角或用滑桿任意角度旋轉，也可蓋牌；未用的牌放回牌庫洗勻，用過的移出遊戲。③其他人格看圖討論（行動人格不能說話或提示，聊天室也會鎖住）。④行動人格右邊的<b>決定人格</b>有最終決定權，宣告答案。⑤公布答案：猜對思想牌放右邊（成功），猜錯放左邊（失敗）。下一輪行動人格往左傳一位，原行動人格成為決定人格。</p>'
 +'<p><b>結束：</b>成功 6 次，次人格直接獲勝。失敗 3 次、或記憶牌庫少於 7 張，進入<b>最終纏鬥</b>：大家討論後同時投票指出達尼，平票就在平票者之間重投；殺死達尼次人格獲勝，殺死次人格則達尼獲勝。</p>'
 +'<p><b>行動人格守則：</b>不能說話、手勢或指牌面局部；只能用記憶牌創作；被問時要能解釋自己的創作。</p>'
-+'<p><b>網頁版說明：</b>思想詞組與記憶圖案為原創重繪；討論用聊天室＋意向投票，決定人格仍可不照多數。機器人只依公開圖案與公開紀錄判斷（達尼機器人只知道自己的身分）。重新整理會留在原房間／遊戲；切背景回前景會自動重連同一房間碼，但手機系統可能凍結背景頁面，無法保證背景期間一直連著。</p></div>';
++'<p><b>網頁版說明：</b>思想牌為白卡黑字樣式，詞彙包含原版截圖中的真詞（天堂／破壞／現在／幸福／地震等 6 張）與原創詞組；記憶牌為黑白手繪風原創圖案，牌背為黑底白線臉孔；討論用聊天室＋意向投票，決定人格仍可不照多數。機器人只依公開圖案與公開紀錄判斷（達尼機器人只知道自己的身分）。重新整理會留在原房間／遊戲；切背景回前景會自動重連同一房間碼，但手機系統可能凍結背景頁面，無法保證背景期間一直連著。</p></div>';
 function coverArt(){
  return '<svg class="art" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">'
  +'<rect width="800" height="600" fill="#111"/>'
@@ -532,7 +596,7 @@ function coverArt(){
  +'<ellipse cx="345" cy="235" rx="34" ry="20" fill="#f2ead2"/><circle cx="345" cy="235" r="9" fill="#111"/>'
  +'<ellipse cx="465" cy="235" rx="34" ry="20" fill="none" stroke="#f2ead2" stroke-width="3"/><circle cx="465" cy="235" r="9" fill="#f2ead2"/>'
  +'<path d="M345 345 Q400 315 465 350" fill="none" stroke="#c9971c" stroke-width="5" stroke-linecap="round"/>'
- +'<g fill="#ddd" font-size="42"><text x="120" y="150">🌙</text><text x="640" y="140">🔑</text><text x="150" y="470">🕯️</text><text x="620" y="480">🐺</text></g>'
+ +'<g fill="none" stroke="#ddd" stroke-width="3"><path d="M140 110 a34 34 0 1 0 22 56 a27 27 0 1 1 -22 -56Z"/><circle cx="648" cy="118" r="18"/><path d="M648 136 v44 M648 162 h20 M648 178 h14"/><path d="M150 430 h28 v52 h-28 Z M164 430 v-14 M164 392 q14 14 0 26 q-14 -12 0 -26Z"/><circle cx="642" cy="458" r="30"/><path d="M642 428 q16 30 0 60"/></g>'
  +'<g stroke="#555"><path d="M0 520 Q200 470 400 520 T800 520" fill="none"/><path d="M0 90 Q200 140 400 90 T800 90" fill="none"/></g></svg>';
 }
 function sheetHtml(){
@@ -588,14 +652,19 @@ function playersHtml(){
 }
 function wordsHtml(clickable){
  var pollCount=[0,0,0,0,0];Object.values(G.poll||{}).forEach(function(v){pollCount[v]++});
- return '<div class="words">'+IDEAS[G.idea].map(function(w,i){
+ var door='<svg class="door" viewBox="0 0 40 44"><path d="M8 42 V20 Q8 4 20 4 Q32 4 32 20 V42 Z" fill="none" stroke="#111" stroke-width="2"/><path d="M15 42 V21 Q15 11 20 11 Q25 11 25 21 V42 Z" fill="#111"/></svg>';
+ var rows=IDEAS[G.idea].map(function(w,i){
   var cls="word";
   if(G.poll[C.mySeat]===i)cls+=" mine";
   if((G.phase==="reveal"||G.phase==="over")&&G.lastResult&&G.lastResult.target===i)cls+=" ans";
-  if(C.mySeat===G.active&&G.target===i&&(G.phase==="arrange"||G.phase==="discuss"))cls+=" target";
-  var inner='<span class="no">'+(i+1)+'</span>'+esc(w[0])+'<span class="polln">'+(pollCount[i]?"意向 ×"+pollCount[i]:"")+'</span>';
+  var isTarget=C.mySeat===G.active&&G.target===i&&(G.phase==="arrange"||G.phase==="discuss");
+  if(isTarget)cls+=" target";
+  var inner='<span class="no">'+(i+1)+'.</span><span class="w">'+esc(w[0])+'</span>'
+   +(isTarget?'<span class="tag">你的題目</span>':"")
+   +(pollCount[i]?'<span class="polln">意向 ×'+pollCount[i]+'</span>':"");
   return clickable?'<button class="'+cls+'" onclick="'+clickable+'('+i+')">'+inner+'</button>':'<div class="'+cls+'">'+inner+'</div>';
- }).join("")+'</div>';
+ }).join("");
+ return '<div class="thoughtwrap"><div class="thought">'+door+'<div class="tname">思 想 牌</div>'+rows+'<div class="sign">Dany</div></div></div>';
 }
 function scoreHtml(){
  return '<div class="scorebar"><span>✅ 成功 <span class="dots">'+"●".repeat(G.success)+"○".repeat(Math.max(0,6-G.success))+'</span> '+G.success+'/6</span>'
@@ -622,29 +691,97 @@ function lobbyHtml(){
 function applySettings(){
  sendAction({k:"settings",v:{players:+$("#setPlayers").value,deck:+$("#setDeck").value,difficulty:$("#setDiff").value,speed:$("#setSpeed").value}});
 }
+function defaultPos(n){return{x:18+(n%4)*21,y:n<4?30:70,rot:[-6,4,-3,7,-5,3,-4][n%7],z:n+1};}
 function arrangeHtml(){
  if(C.mySeat!==G.active){
-   return '<div class="panel" style="text-align:center"><div class="bigmsg">🧠 '+esc(seatName(G.active))+' 正在用記憶牌創作…</div><p class="small">思想牌 5 個詞在上方；行動人格的題目和手牌只有他看得到。</p></div>';
+   return '<div class="panel"><h3 style="text-align:center">🖼️ 中間牌區</h3><div class="stage"><span class="stagelabel">中 間 牌 區</span><div class="empty">🧠 '+esc(seatName(G.active))+' 正在把記憶牌擺進牌區…<br>思想牌在上方；題目和手牌只有他看得到。</div></div></div>';
  }
  var sel=C.localSel;
+ sel.forEach(function(id,i){if(!C.localPos[id])C.localPos[id]=defaultPos(i);});
+ if(C.focusCard==null||sel.indexOf(C.focusCard)<0)C.focusCard=sel.length?sel[sel.length-1]:null;
+ var stage='<div class="stage" id="stage"><span class="stagelabel">中 間 牌 區</span>'
+  +(sel.length?"":'<div class="empty">點下面手牌，把牌放進中間牌區<br>可以自由移動、重疊、旋轉</div>')
+  +sel.map(function(id){var p=C.localPos[id];
+    return memHtml(id,{stage:true,x:p.x,y:p.y,rot:p.rot,z:p.z,down:!!C.localDown[id],focus:C.focusCard===id,handle:true,
+     attrs:'data-stage-id="'+id+'" onpointerdown="startDrag(event,'+id+',\'move\')"'});}).join("")
+  +'</div>';
+ var fp=C.focusCard!=null?C.localPos[C.focusCard]:null;
+ var ctl='<div class="stagectl"><span id="focuslabel">'+(fp?"已選第 "+(sel.indexOf(C.focusCard)+1)+" 張":"尚未選牌")+'</span>'
+  +'<button onclick="nudgeRot(-15)" '+(fp?"":"disabled")+'>↺ 15°</button>'
+  +'<input type="range" id="rotslider" min="-180" max="180" step="1" value="'+(fp?Math.round(fp.rot):0)+'" '+(fp?"":"disabled")+' oninput="setRot(this.value)">'
+  +'<span id="rotlabel">'+(fp?Math.round(fp.rot)+"°":"")+'</span>'
+  +'<button onclick="nudgeRot(15)" '+(fp?"":"disabled")+'>↻ 15°</button>'
+  +'<button onclick="flipCard(C.focusCard)" '+(fp?"":"disabled")+'>'+(fp&&C.localDown[C.focusCard]?"翻開":"蓋牌")+'</button>'
+  +'<button onclick="bringFront()" '+(fp?"":"disabled")+'>移到最上層</button></div>';
  var hand='<div class="memrow hand">'+G.hand.map(function(id){
    var ord=sel.indexOf(id)+1;
-   return '<div class="slot" onclick="toggleSel('+id+')">'+memHtml(id,{pick:ord>0,ord:ord||0,rot:C.localRot[id]||0,down:!!C.localDown[id]})
-   +(ord?'<div class="cardctl"><button onclick="event.stopPropagation();rotCard('+id+')">旋轉</button><button onclick="event.stopPropagation();flipCard('+id+')">'+(C.localDown[id]?"翻開":"蓋牌")+'</button></div>':"")
-   +'</div>';
+   return '<div class="slot" onclick="toggleSel('+id+')">'+memHtml(id,{pick:ord>0,ord:ord||0,down:!!C.localDown[id]})+'</div>';
  }).join("")+'</div>';
- return '<div class="panel"><h3>🎨 你是行動人格，題目是「'+esc(IDEAS[G.idea][G.target][0])+'」（紅框）</h3>'
- +'<p class="small">點選 0–7 張記憶牌（順序就是呈現順序），可旋轉、蓋牌、部分重疊。呈現後你不能說話或提示。'+(G.seats[C.mySeat].role==="dany"?"你是達尼：可以暗中誤導，但別太明顯！":"")+'</p>'
- +hand+'<div style="text-align:center"><button class="gold" style="font-size:18px;padding:12px 34px" onclick="doPresent()">呈現情境（用 '+sel.length+' 張）</button></div></div>';
+ return '<div class="panel"><h3>🎨 你是行動人格，題目是「'+esc(IDEAS[G.idea][G.target][0])+'」（思想牌紅框）</h3>'
+ +'<p class="small">點下面手牌放進<b>中間牌區</b>（0–7 張，可重疊）。在牌區裡<b>拖牌移動</b>、<b>拖牌右上角 ↻ 任意旋轉</b>，也可以用滑桿轉角度。呈現後你不能說話或提示。'+(G.seats[C.mySeat].role==="dany"?"你是達尼：可以暗中誤導，但別太明顯！":"")+'</p>'
+ +stage+ctl+hand
+ +'<div style="text-align:center"><button class="gold" style="font-size:18px;padding:12px 34px" onclick="doPresent()">呈現情境（用 '+sel.length+' 張）</button></div></div>';
 }
-function toggleSel(id){var i=C.localSel.indexOf(id);if(i>=0)C.localSel.splice(i,1);else C.localSel.push(id);render();}
-function rotCard(id){C.localRot[id]=((C.localRot[id]||0)+8)%360;if(C.localRot[id]>24)C.localRot[id]=-16;render();}
-function flipCard(id){C.localDown[id]=!C.localDown[id];render();}
-function doPresent(){sendAction({k:"present",sel:C.localSel.slice(),rot:C.localRot,down:C.localDown});C.localSel=[];C.localRot={};C.localDown={};}
+function toggleSel(id){
+ var i=C.localSel.indexOf(id);
+ if(i>=0){C.localSel.splice(i,1);delete C.localPos[id];delete C.localDown[id];if(C.focusCard===id)C.focusCard=null;}
+ else{C.localPos[id]=defaultPos(C.localSel.length);C.localSel.push(id);C.focusCard=id;}
+ render();
+}
+function stageEl(id){return document.querySelector('[data-stage-id="'+id+'"]');}
+function applyPos(id){var p=C.localPos[id],el=stageEl(id);if(!p||!el)return;
+ el.style.left=p.x+"%";el.style.top=p.y+"%";el.style.zIndex=p.z;
+ el.style.transform="translate(-50%,-50%) rotate("+p.rot+"deg)";}
+function syncFocusUI(){
+ document.querySelectorAll(".stage .mem").forEach(function(el){
+   el.classList.toggle("focus",+el.getAttribute("data-stage-id")===C.focusCard);});
+ var p=C.localPos[C.focusCard],sl=document.querySelector("#rotslider"),lb=document.querySelector("#rotlabel"),fl=document.querySelector("#focuslabel");
+ if(p&&sl){sl.disabled=false;sl.value=Math.round(p.rot);}
+ if(p&&lb)lb.textContent=Math.round(p.rot)+"°";
+ if(fl)fl.textContent=p?("已選第 "+(C.localSel.indexOf(C.focusCard)+1)+" 張"):"尚未選牌";
+}
+function setRot(v){if(C.focusCard==null)return;C.localPos[C.focusCard].rot=+v;applyPos(C.focusCard);
+ var lb=document.querySelector("#rotlabel");if(lb)lb.textContent=Math.round(+v)+"°";}
+function nudgeRot(d){if(C.focusCard==null)return;var p=C.localPos[C.focusCard];
+ p.rot=((p.rot+d+540)%360)-180;applyPos(C.focusCard);syncFocusUI();}
+function flipCard(id){if(id==null)return;C.localDown[id]=!C.localDown[id];render();}
+function bringFront(){if(C.focusCard==null)return;
+ var mx=0;C.localSel.forEach(function(id){mx=Math.max(mx,C.localPos[id].z||0);});
+ C.localPos[C.focusCard].z=mx+1;applyPos(C.focusCard);}
+var _drag=null;
+function startDrag(ev,id,mode){
+ ev.preventDefault();ev.stopPropagation();
+ var stage=document.querySelector("#stage");if(!stage||!C.localPos[id])return;
+ C.focusCard=id;syncFocusUI();
+ var r=stage.getBoundingClientRect(),p=C.localPos[id];
+ var cx=r.left+p.x/100*r.width,cy=r.top+p.y/100*r.height;
+ _drag={id:id,mode:mode,rect:r,cx:cx,cy:cy,
+   dx:ev.clientX-cx,dy:ev.clientY-cy,
+   startAng:Math.atan2(ev.clientY-cy,ev.clientX-cx)*180/Math.PI,startRot:p.rot};
+ try{ev.currentTarget.setPointerCapture(ev.pointerId);}catch(e){}
+}
+window.addEventListener("pointermove",function(ev){
+ if(!_drag)return;var p=C.localPos[_drag.id];if(!p)return;
+ if(_drag.mode==="move"){
+   p.x=Math.max(7,Math.min(93,(ev.clientX-_drag.dx-_drag.rect.left)/_drag.rect.width*100));
+   p.y=Math.max(11,Math.min(89,(ev.clientY-_drag.dy-_drag.rect.top)/_drag.rect.height*100));
+ }else{
+   var ang=Math.atan2(ev.clientY-_drag.cy,ev.clientX-_drag.cx)*180/Math.PI;
+   p.rot=((_drag.startRot+(ang-_drag.startAng)+540)%360)-180;
+   var sl=document.querySelector("#rotslider");if(sl)sl.value=Math.round(p.rot);
+   var lb=document.querySelector("#rotlabel");if(lb)lb.textContent=Math.round(p.rot)+"°";
+ }
+ applyPos(_drag.id);
+},{passive:false});
+window.addEventListener("pointerup",function(){_drag=null;});
+window.addEventListener("pointercancel",function(){_drag=null;});
+function doPresent(){sendAction({k:"present",sel:C.localSel.slice(),layout:C.localPos,down:C.localDown});
+ C.localSel=[];C.localPos={};C.localDown={};C.focusCard=null;}
 function presentedHtml(){
- if(!G.presented.length)return '<div class="panel" style="text-align:center"><div class="bigmsg">（行動人格一張牌都沒用）</div></div>';
- return '<div class="panel"><h3 style="text-align:center">🖼️ 記憶情境</h3><div class="memrow">'
-  +G.presented.map(function(p,i){return memHtml(p.id,{rot:p.rot,down:p.down,dy:p.dy,z:i+1})}).join("")+'</div></div>';
+ if(!G.presented.length)return '<div class="panel"><h3 style="text-align:center">🖼️ 中間牌區</h3><div class="stage"><span class="stagelabel">中 間 牌 區</span><div class="empty">（行動人格一張牌都沒用）</div></div></div>';
+ return '<div class="panel"><h3 style="text-align:center">🖼️ 中間牌區・記憶情境</h3><div class="stage"><span class="stagelabel">中 間 牌 區</span>'
+  +G.presented.map(function(p,i){return memHtml(p.id,{stage:true,x:p.x!=null?p.x:16+i*12,y:p.y!=null?p.y:50,rot:p.rot||0,z:p.z||(i+1),down:p.down});}).join("")
+  +'</div></div>';
 }
 function discussHtml(){
  var h=presentedHtml();
