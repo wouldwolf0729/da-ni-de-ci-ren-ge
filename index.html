@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>達尼的次人格</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+:root{--bg:#f4f1ea;--panel:#fff;--ink:#191919;--mut:#666;--line:#d8d2c4;--gold:#c9971c;--gold2:#f2c94c;--bad:#b4232a;--ok:#1d7a4f;--chip:#efe9db}
+body.dark{--bg:#101010;--panel:#1c1c1c;--ink:#f2efe8;--mut:#aaa;--line:#3a3a3a;--chip:#2a2a2a}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a00;font-weight:800;border-color:#8a6a10}
+button.darkbtn{background:#1c1c1c;color:#f5f0e0;font-weight:800}
+button.sel{outline:3px solid var(--gold);font-weight:800}
+input,select,textarea{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 12px 40px}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar .sp{flex:1}.small{font-size:13px;color:var(--mut)}.tinybtn{padding:4px 9px;font-size:13px;border-radius:8px}
+.pill{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h1,h2,h3{margin:.2em 0 .5em}
+/* cover */
+#cover{position:relative;min-height:100svh;overflow:hidden;background:#111;color:#f5f1e6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:70px 16px 40px}
+#cover .art{position:absolute;inset:0;opacity:.9;pointer-events:none}
+#cover .inner{position:relative;z-index:2;width:min(560px,100%)}
+#cover h1{font-size:clamp(40px,9vw,72px);letter-spacing:.06em;margin:0;text-shadow:0 3px 18px #000}
+#cover .sub{letter-spacing:.5em;color:#d8c98a;margin:6px 0 18px}
+#cover .desc{color:#ddd;line-height:1.7;margin:0 auto 20px;max-width:460px}
+.coverbtns{display:grid;gap:12px;width:min(380px,100%);margin:0 auto}
+.coverbtns button{padding:15px;font-size:19px;border-radius:14px}
+#cover input{width:min(380px,100%);text-align:center;margin-bottom:14px;background:#222;color:#fff;border-color:#555}
+.corner{position:absolute;top:14px;right:14px;z-index:3;display:flex;gap:10px}
+.corner button{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold2);background:rgba(20,20,20,.75);color:#fff;font-size:22px;padding:0}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--panel);color:var(--ink);width:min(680px,100%);max-height:86svh;overflow:auto;border-radius:18px 18px 0 0;padding:18px;line-height:1.75}
+.hidden{display:none!important}
+/* players */
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:10px 0}
+.pcard{border:2px solid var(--line);border-radius:14px;padding:9px;background:var(--panel);min-width:0}
+.pcard.act{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold2) inset}
+.pcard.dec{border-style:dashed;border-color:#7a5fd0}
+.pcard .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .role{font-size:12px;color:var(--mut);min-height:16px}
+.badge{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--chip);border:1px solid var(--line);margin:2px 2px 0 0}
+.badge.gold{background:#f7e3a1;color:#4a3600}.badge.red{background:#f6c9cb;color:#6d0d12}
+/* idea words */
+.words{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.word{border:2px solid var(--line);border-radius:14px;padding:12px 4px;text-align:center;background:var(--panel);font-weight:800;font-size:clamp(15px,3.4vw,22px);word-break:break-all}
+.word .no{display:block;font-size:12px;color:var(--mut);font-weight:400}
+.word.mine{outline:3px solid #7a5fd0}.word.ans{border-color:var(--ok);background:#dff3e7;color:#0d4d2c}
+body.dark .word.ans{background:#123626;color:#bff0d4}
+.word.target{box-shadow:0 0 0 3px var(--bad) inset}
+.polln{font-size:12px;color:var(--mut);font-weight:400;display:block;min-height:15px}
+/* memory cards */
+.memrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:14px 6px}
+.mem{position:relative;width:118px;height:160px;border-radius:10px;border:2px solid #222;background:#f7f4ec;color:#111;overflow:hidden;flex:0 0 auto;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.mem .bg{position:absolute;inset:0}
+.mem .ico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px;filter:grayscale(1) contrast(1.25)}
+.mem .ico2{position:absolute;right:6px;bottom:4px;font-size:30px;filter:grayscale(1) contrast(1.25)}
+.mem .frame{position:absolute;inset:6px;border:1.5px solid rgba(0,0,0,.55);border-radius:6px;pointer-events:none}
+.mem.down{background:repeating-linear-gradient(45deg,#222 0 10px,#333 10px 20px)}
+.mem.down .ico,.mem.down .ico2,.mem.down .bg{display:none}
+.mem.pick{outline:4px solid var(--gold)}
+.mem .ord{position:absolute;top:4px;left:4px;background:var(--gold2);color:#241a00;font-weight:900;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;z-index:2}
+.hand .mem{cursor:pointer}
+.cardctl{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.cardctl button{padding:2px 7px;font-size:12px;border-radius:7px}
+.slot{text-align:center}
+.scorebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:17px}
+.dots{letter-spacing:3px;font-size:20px}
+.chatbox{height:150px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--bg)}
+.chatbox div{margin:3px 0;word-break:break-word}.chatbox .me{color:var(--gold);font-weight:700}
+.rowflex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rowflex input[type=text]{flex:1;min-width:140px}
+textarea{width:100%;min-height:64px}
+details.rules{margin-top:14px}details.rules summary{cursor:pointer;font-weight:800;padding:10px}
+details.rules .body{line-height:1.8;padding:0 10px 12px}
+.bigmsg{text-align:center;font-size:clamp(20px,5vw,34px);font-weight:900;margin:12px 0}
+.seatgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+@media(max-width:640px){
+ .players{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+ .words{gap:5px}.word{padding:9px 2px}
+ .mem{width:86px;height:118px}.mem .ico{font-size:42px}.mem .ico2{font-size:22px}
+ .wrap{padding:8px 8px 34px}
+}
+</style></head><body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ===== 資料：思想牌 37 張（原創詞組）、記憶牌 60 張（原創黑白拼貼） ===== */
+var IDEAS=[
+[["虛無","空 夜"],["香水","香 身體"],["焦點","眼 光"],["極端","火 邊界"],["性對象","愛 身體"]],
+[["地獄","火 死亡"],["罪惡","影 秘密"],["天堂","光 夢"],["審判","權力 眼"],["救贖","光 愛"]],
+[["童年","家 夢"],["母親","家 愛"],["秘密基地","家 秘密"],["玩具","家 夢"],["長大","時間 身體"]],
+[["海洋","水 旅行"],["暴風雨","水 天空"],["燈塔","光 水"],["沉船","水 死亡"],["潮汐","水 時間"]],
+[["夢境","夢 夜"],["失眠","夜 眼"],["月亮","夜 天空"],["影子","影 光"],["醒來","光 身體"]],
+[["權力","權力 城市"],["王冠","權力 光"],["監獄","門 影"],["革命","火 城市"],["服從","權力 身體"]],
+[["愛情","愛 身體"],["嫉妒","愛 眼"],["婚禮","愛 家"],["分手","愛 影"],["初吻","愛 身體"]],
+[["死亡","死亡 影"],["葬禮","死亡 家"],["鬼魂","死亡 夜"],["遺產","死亡 家"],["重生","光 身體"]],
+[["時間","時間 眼"],["時鐘","時間 城市"],["回憶","夢 時間"],["未來","時間 天空"],["永恆","時間 空"]],
+[["鏡子","眼 身體"],["面具","臉 秘密"],["化妝","臉 身體"],["雙胞胎","臉 家"],["自我","臉 夢"]],
+[["飛行","天空 旅行"],["翅膀","天空 身體"],["墜落","天空 死亡"],["雲","天空 夢"],["鳥籠","門 天空"]],
+[["飢餓","食物 身體"],["盛宴","食物 家"],["毒藥","食物 死亡"],["糖果","食物 愛"],["廚房","食物 家"]],
+[["森林","自然 影"],["狼","自然 夜"],["花園","自然 家"],["種子","自然 時間"],["枯萎","自然 死亡"]],
+[["城市","城市 光"],["街道","城市 旅行"],["高樓","城市 天空"],["地鐵","城市 門"],["霓虹","城市 光"]],
+[["音樂","聲音 夢"],["沉默","聲音 空"],["尖叫","聲音 身體"],["鋼琴","聲音 家"],["回音","聲音 影"]],
+[["金錢","權力 城市"],["寶藏","秘密 光"],["賭博","運氣 城市"],["債務","權力 影"],["黃金","光 權力"]],
+[["戰爭","火 死亡"],["和平","光 家"],["武器","火 權力"],["傷口","身體 死亡"],["逃亡","旅行 影"]],
+[["宗教","光 權力"],["祈禱","聲音 夢"],["神殿","門 光"],["天使","天空 光"],["惡魔","影 火"]],
+[["身體","身體 眼"],["心臟","身體 愛"],["骨頭","身體 死亡"],["皮膚","身體 臉"],["血液","身體 火"]],
+[["門","門 秘密"],["鑰匙","門 秘密"],["迷宮","門 夢"],["出口","門 光"],["牆壁","門 城市"]],
+[["眼睛","眼 光"],["盲目","眼 影"],["眼淚","眼 水"],["凝視","眼 秘密"],["眼鏡","眼 臉"]],
+[["火","火 光"],["灰燼","火 死亡"],["蠟燭","火 夜"],["爆炸","火 城市"],["溫暖","火 家"]],
+[["水","水 身體"],["冰","水 夜"],["河流","水 旅行"],["眼淚海","水 夢"],["乾渴","水 身體"]],
+[["旅行","旅行 天空"],["地圖","旅行 秘密"],["行李","旅行 家"],["車站","旅行 城市"],["迷路","旅行 影"]],
+[["學校","城市 夢"],["考試","眼 權力"],["老師","權力 聲音"],["制服","身體 城市"],["畢業","時間 光"]],
+[["醫院","身體 城市"],["醫生","身體 權力"],["藥","身體 夢"],["病房","身體 夜"],["手術","身體 死亡"]],
+[["舞台","光 聲音"],["演員","臉 聲音"],["掌聲","聲音 光"],["劇本","秘密 聲音"],["幕後","影 秘密"]],
+[["宇宙","天空 空"],["星球","天空 夢"],["黑洞","空 影"],["外星人","天空 臉"],["望遠鏡","眼 天空"]],
+[["動物","自然 身體"],["貓","家 夜"],["蛇","自然 秘密"],["蝴蝶","自然 夢"],["蜘蛛網","自然 門"]],
+[["天氣","天空 水"],["雪","天空 夜"],["彩虹","天空 光"],["霧","影 水"],["閃電","天空 火"]],
+[["家庭","家 愛"],["父親","家 權力"],["兄弟","家 身體"],["遺傳","家 身體"],["姓氏","家 秘密"]],
+[["工作","城市 時間"],["老闆","權力 城市"],["加班","時間 夜"],["薪水","城市 權力"],["退休","時間 家"]],
+[["謊言","秘密 臉"],["真相","光 眼"],["謠言","聲音 秘密"],["告白","愛 聲音"],["背叛","愛 影"]],
+[["自由","天空 光"],["牢籠","門 影"],["鎖鏈","門 身體"],["逃脫","門 旅行"],["邊界","邊界 門"]],
+[["藝術","夢 光"],["畫布","夢 臉"],["雕像","身體 時間"],["博物館","城市 時間"],["靈感","夢 光"]],
+[["運氣","運氣 夢"],["骰子","運氣 城市"],["命運","時間 夢"],["巧合","運氣 眼"],["詛咒","影 秘密"]],
+[["家","家 光"],["屋頂","家 天空"],["地下室","家 影"],["窗戶","家 眼"],["樓梯","家 門"]]
+];
+var MOTIFS=[
+["👁️","眼 光"],["🌙","夜 夢"],["🔑","門 秘密"],["🕯️","火 夜"],["🐺","自然 夜"],["🏠","家 光"],["⏰","時間 城市"],["💀","死亡 影"],["❤️","愛 身體"],["👑","權力 光"],
+["🌊","水 旅行"],["🪞","眼 臉"],["🎭","臉 秘密"],["🪽","天空 身體"],["🍬","食物 愛"],["🌲","自然 影"],["🏙️","城市 光"],["🎹","聲音 家"],["💰","權力 城市"],["⚔️","火 死亡"],
+["🪽","天空 光"],["🫀","身體 愛"],["🚪","門 秘密"],["👓","眼 臉"],["🔥","火 光"],["🧊","水 夜"],["🧳","旅行 家"],["🎓","城市 夢"],["💊","身體 夢"],["🎭","光 聲音"],
+["🪐","天空 空"],["🐈","家 夜"],["🌈","天空 光"],["👨‍👩‍👧","家 愛"],["💼","城市 時間"],["🤫","秘密 臉"],["🕊️","天空 光"],["🎨","夢 光"],["🎲","運氣 城市"],["🪟","家 眼"],
+["🕸️","自然 門"],["🦋","自然 夢"],["🐍","自然 秘密"],["👽","天空 臉"],["🔭","眼 天空"],["⛓️","門 身體"],["🗝️","秘密 門"],["🌹","愛 自然"],["🍷","食物 夜"],["🛏️","夢 夜"],
+["🚂","旅行 城市"],["🏥","身體 城市"],["🎪","城市 光"],["🗽","城市 權力"],["🌋","火 自然"],["🏝️","水 夢"],["🧸","家 夢"],["📚","秘密 時間"],["🔮","夢 秘密"],["🎈","天空 夢"]
+];
+var MEMORIES=MOTIFS.map(function(m,i){return{id:i,ico:m[0],ico2:MOTIFS[(i*7+13)%60][0],tags:m[1].split(" "),seed:i};});
+function memBg(seed){var s=seed*37%360;return '<svg class="bg" viewBox="0 0 100 140" preserveAspectRatio="none"><rect width="100" height="140" fill="#f7f4ec"/><circle cx="'+(20+seed*13%60)+'" cy="'+(25+seed*17%40)+'" r="'+(14+seed%12)+'" fill="none" stroke="#222" stroke-width="2"/><path d="M0 '+(100+seed%30)+' Q50 '+(60+seed%40)+' 100 '+(105+seed%25)+'" fill="none" stroke="#444" stroke-width="2"/><path d="M'+(seed*11%80)+' 140 L'+(30+seed*7%60)+' 0" stroke="#999" stroke-width="1.5"/><g transform="rotate('+s+' 50 70)"><rect x="42" y="8" width="16" height="16" fill="none" stroke="#222"/></g></svg>';}
+function memHtml(id,opt){opt=opt||{};var m=MEMORIES[id];var rot=opt.rot||0;
+ return '<div class="mem'+(opt.down?" down":"")+(opt.pick?" pick":"")+'" style="transform:rotate('+rot+'deg) translateY('+(opt.dy||0)+'px);z-index:'+(opt.z||1)+'" '+(opt.attrs||"")+'>'+(opt.ord?'<span class="ord">'+opt.ord+'</span>':"")+memBg(m.seed)+'<div class="ico">'+m.ico+'</div><div class="ico2">'+m.ico2+'</div><div class="frame"></div></div>';}
+/* ===== 共用 ===== */
+var $=function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function uid(){return Math.random().toString(36).slice(2,9)}
+var SPEED={ "超慢":6,"慢":4,"中":2,"快":1 };
+var PEER_PREFIX="dany-ci-ren-ge-";
+var theme=localStorage.getItem("bg-theme")||"light";
+function applyTheme(){document.body.classList.toggle("dark",theme==="dark")}
+applyTheme();
+var soundOn=localStorage.getItem("dany-sound")!=="0", volume=+(localStorage.getItem("dany-vol")||70), reduceMotion=localStorage.getItem("dany-rm")==="1";
+function beep(f){if(!soundOn||volume<=0)return;try{var C=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());var o=C.createOscillator(),g=C.createGain();o.frequency.value=f||660;g.gain.value=volume/100*0.12;o.connect(g);g.connect(C.destination);o.start();g.gain.exponentialRampToValueAtTime(0.001,C.currentTime+0.18);o.stop(C.currentTime+0.2)}catch(e){}}
+
+/* ===== 狀態 ===== */
+var C={screen:"home",name:localStorage.getItem("dany-name")||"",code:"",isHost:false,solo:false,mySeat:-1,myId:uid(),peer:null,conns:{},hostConn:null,joining:0,joinCancel:false,msg:"",sheet:null,note:"",localSel:[],localRot:{},localDown:{},chatDraft:""};
+var G=null; /* host authoritative / guest snapshot */
+function defaultSettings(){return{players:5,deck:30,difficulty:"中等",speed:"中"}}
+function newGameState(settings){
+ return{phase:"lobby",settings:settings,seats:[],chat:[],lastAction:"",round:0,success:0,fail:0,
+  ideaDeck:[],idea:null,target:-1,active:-1,decider:-1,hand:[],presented:[],poll:{},answer:-1,lastResult:null,
+  memDeck:[],used:[],votes:{},voteCandidates:null,voteRound:0,winner:null,started:false,countdown:0,log:[]};
+}
+function seatName(i){return G&&G.seats[i]?G.seats[i].name:"—"}
+function isBotSeat(i){return G&&G.seats[i]&&(G.seats[i].bot||!G.seats[i].connected)}
+function activeSeat(){return G?G.active:-1}
+
+/* ===== 快照過濾（隱藏資訊只給本人） ===== */
+function snapshotFor(viewerSeat){
+ var g=JSON.parse(JSON.stringify(G));
+ g.seats.forEach(function(s,i){ if(i!==viewerSeat){s.role=null;} delete s.connId; });
+ if(viewerSeat!==G.active){g.target=-1;g.hand=[];}
+ if(G.phase!=="over"&&G.phase!=="voteReveal"){ /* 票數隱藏到公布 */ }
+ if(G.phase==="vote"){g.votes={};g.voteCount=Object.keys(G.votes).length;}
+ g.viewer=viewerSeat;
+ return g;
+}
+function broadcast(){
+ if(!C.isHost)return;
+ Object.keys(C.conns).forEach(function(cid){var c=C.conns[cid];if(c.open)c.send({t:"state",g:snapshotFor(c._seat)});});
+ render(); saveRestore();
+}
+function sendAction(a){
+ if(C.isHost){hostAction(C.mySeat,a);}
+ else if(C.hostConn&&C.hostConn.open){C.hostConn.send({t:"act",a:a});}
+}
+/* ===== 房主邏輯 ===== */
+var botTimer=null,countTimer=null;
+function botDelay(){return 650*(SPEED[G.settings.speed]||2)}
+function scheduleBots(){
+ clearTimeout(botTimer); if(!C.isHost||!G||!G.started)return;
+ botTimer=setTimeout(botStep,botDelay());
+}
+function logAct(s){G.lastAction=s;G.log.push(s);if(G.log.length>30)G.log.shift();}
+function startCountdown(){
+ clearInterval(countTimer);G.countdown=3;broadcast();
+ countTimer=setInterval(function(){
+   if(!canStart()){clearInterval(countTimer);G.countdown=0;broadcast();return;}
+   G.countdown--; if(G.countdown<=0){clearInterval(countTimer);G.countdown=0;startGame();} else broadcast();
+ },1000);
+}
+function canStart(){
+ if(!G||G.started||G.phase!=="lobby")return false;
+ if(G.seats.length<G.settings.players)return false;
+ return G.seats.every(function(s){return s.bot||(s.connected&&s.ready)});
+}
+function maybeCountdown(){ if(canStart()&&!G.countdown)startCountdown(); }
+function fillBots(){
+ var n=1;
+ while(G.seats.length<G.settings.players){G.seats.push({name:"機器人"+(n++),bot:true,connected:true,ready:true,role:null});}
+}
+function startGame(){
+ fillBots();
+ var n=G.settings.players;
+ var roles=shuffle(["dany"].concat(Array(n-1).fill("sub")));
+ G.seats.forEach(function(s,i){s.role=roles[i];s.ready=false;});
+ G.ideaDeck=shuffle(IDEAS.map(function(_,i){return i}));
+ G.memDeck=shuffle(MEMORIES.map(function(m){return m.id})).slice(0,G.settings.deck);
+ G.used=[];G.success=0;G.fail=0;G.round=0;G.started=true;G.winner=null;
+ G.active=Math.floor(Math.random()*n);
+ logAct("遊戲開始：其中一人是達尼，其他人是次人格。");
+ nextTurn(true);
+}
+function nextTurn(first){
+ if(G.success>=6){endGame("sub","次人格成功溝通 6 次，統合完成！");return;}
+ if(G.fail>=3||G.memDeck.length<7){startVote();return;}
+ if(!first){G.active=(G.active+1)%G.settings.players;}
+ G.decider=(G.active-1+G.settings.players)%G.settings.players;
+ G.round++;
+ G.idea=G.ideaDeck.pop(); G.target=Math.floor(Math.random()*5);
+ G.hand=G.memDeck.slice(0,7); /* 未用牌之後放回洗勻；先不從牌庫移除，呈現時結算 */
+ G.presented=[];G.poll={};G.answer=-1;G.lastResult=null;G.phase="arrange";
+ logAct("第 "+G.round+" 輪："+seatName(G.active)+" 是行動人格，"+seatName(G.decider)+" 是決定人格。");
+ broadcast(); scheduleBots();
+}
+function presentCards(seat,sel,rot,down){
+ if(G.phase!=="arrange"||seat!==G.active)return;
+ sel=(sel||[]).filter(function(id){return G.hand.indexOf(id)>=0}).slice(0,7);
+ G.presented=sel.map(function(id,i){return{id:id,rot:(rot&&rot[id])||0,down:!!(down&&down[id]),dy:(i%2?6:-2)};});
+ /* 用過的記憶牌移出遊戲；未用的留在牌庫並洗勻 */
+ G.memDeck=G.memDeck.filter(function(id){return sel.indexOf(id)<0});
+ G.used=G.used.concat(sel); G.memDeck=shuffle(G.memDeck);
+ G.hand=[];G.phase="discuss";
+ logAct(seatName(seat)+" 用 "+sel.length+" 張記憶牌呈現了情境，其他人格開始討論。");
+ broadcast(); scheduleBots();
+}
+function decide(seat,idx){
+ if(G.phase!=="discuss"||seat!==G.decider)return;
+ G.answer=idx;var ok=idx===G.target;
+ if(ok)G.success++;else G.fail++;
+ G.lastResult={ok:ok,target:G.target,answer:idx,active:G.active,decider:G.decider};
+ G.phase="reveal";
+ logAct(seatName(seat)+" 選了「"+IDEAS[G.idea][idx][0]+"」，答案是「"+IDEAS[G.idea][G.target][0]+"」——"+(ok?"猜對！":"猜錯。"));
+ broadcast(); scheduleBots();
+}
+function continueNext(seat){
+ if(G.phase!=="reveal")return;
+ if(seat!==G.active&&!isBotSeat(G.active))return;
+ nextTurn(false);
+}
+function startVote(){
+ G.phase="vote";G.votes={};G.voteCandidates=null;G.voteRound=1;
+ logAct(G.fail>=3?"次人格失敗 3 次！":"記憶牌不足 7 張！"+"進入最終纏鬥：討論後投票指出達尼。");
+ broadcast(); scheduleBots();
+}
+function castVote(seat,target){
+ if(G.phase!=="vote"||target===seat)return;
+ if(G.voteCandidates&&G.voteCandidates.indexOf(target)<0)return;
+ G.votes[seat]=target;
+ logAct(seatName(seat)+" 已投票（"+Object.keys(G.votes).length+"/"+G.settings.players+"）。");
+ if(Object.keys(G.votes).length>=G.settings.players){
+   var tally={};Object.values(G.votes).forEach(function(t){tally[t]=(tally[t]||0)+1});
+   var max=Math.max.apply(null,Object.values(tally));
+   var tied=Object.keys(tally).filter(function(k){return tally[k]===max}).map(Number);
+   if(tied.length>1){G.voteCandidates=tied;G.votes={};G.voteRound++;logAct("平票！在 "+tied.map(seatName).join("、")+" 之間重新投票。");}
+   else{
+     var dead=tied[0];
+     if(G.seats[dead].role==="dany")endGame("sub","投票殺死了達尼（"+seatName(dead)+"），次人格獲勝！");
+     else endGame("dany","投票殺死的是次人格（"+seatName(dead)+"），達尼獲勝！");
+     return;
+   }
+ }
+ broadcast(); scheduleBots();
+}
+function endGame(winner,msg){
+ G.phase="over";G.winner=winner;logAct(msg);broadcast();
+}
+function hostAction(seat,a){
+ if(!G||seat<0)return;
+ if(a.k==="ready"&&G.phase==="lobby"){G.seats[seat].ready=!!a.v;broadcast();maybeCountdown();return;}
+ if(a.k==="settings"&&seat===0&&G.phase==="lobby"){
+   var s=a.v;G.settings.players=Math.max(3,Math.min(8,s.players|0));G.settings.deck=[30,35,40].indexOf(s.deck)>=0?s.deck:30;
+   G.settings.difficulty=s.difficulty;G.settings.speed=s.speed;
+   G.seats=G.seats.filter(function(x){return !x.bot});
+   if(G.seats.length>G.settings.players)G.seats=G.seats.slice(0,G.settings.players);
+   G.seats.forEach(function(x){if(!x.bot)x.ready=false});
+   fillBots();broadcast();return;
+ }
+ if(a.k==="kick"&&seat===0&&a.target!==0){
+   var t=G.seats[a.target];if(!t)return;
+   Object.keys(C.conns).forEach(function(cid){var c=C.conns[cid];if(c._seat===a.target){try{c.send({t:"kicked"})}catch(e){} setTimeout(function(){try{c.close()}catch(e){}},200);}});
+   if(G.phase==="lobby"){G.seats.splice(a.target,1);fillBots();}
+   else{t.bot=true;t.connected=false;t.name=t.name+"（機器人接手）";}
+   logAct("房主移除了 "+t.name+"。");broadcast();scheduleBots();return;
+ }
+ if(a.k==="present")presentCards(seat,a.sel,a.rot,a.down);
+ else if(a.k==="poll"&&G.phase==="discuss"&&seat!==G.active){G.poll[seat]=a.idx;broadcast();scheduleBots();}
+ else if(a.k==="decide")decide(seat,a.idx);
+ else if(a.k==="continue")continueNext(seat);
+ else if(a.k==="vote")castVote(seat,a.target);
+ else if(a.k==="chat"){
+   if(G.started&&(G.phase==="arrange"||G.phase==="discuss")&&seat===G.active)return; /* 行動人格不能提示 */
+   var txt=String(a.text||"").slice(0,300).trim();if(!txt)return;
+   G.chat.push({seat:seat,name:seatName(seat),text:txt});if(G.chat.length>120)G.chat.shift();
+   broadcast();
+ }
+ else if(a.k==="restart"&&seat===0){
+   var seats=G.seats.map(function(s){return{name:s.name.replace("（機器人接手）",""),bot:s.bot&&s.name.indexOf("機器人")===0,connected:s.connected,ready:s.bot,role:null}});
+   var keep=G.settings,chat=G.chat;
+   G=newGameState(keep);G.seats=seats;G.chat=chat;C.note="";fillBots();
+   logAct("回到準備房，可以再來一局。");broadcast();
+ }
+}
+/* ===== 機器人（不看隱藏資訊做決定；達尼機器人只用自己的身分） ===== */
+function wordScore(presented,ideaIdx,wordIdx){
+ var tags=IDEAS[ideaIdx][wordIdx][1].split(" "),score=0;
+ presented.forEach(function(p){if(p.down)return;MEMORIES[p.id].tags.forEach(function(t){if(tags.indexOf(t)>=0)score+=2;});});
+ return score;
+}
+function guessWord(presented,ideaIdx,difficulty){
+ var scores=[0,1,2,3,4].map(function(i){return wordScore(presented,ideaIdx,i)+(difficulty==="簡單"?Math.random()*5:difficulty==="中等"?Math.random()*2.5:difficulty==="困難"?Math.random()*1:Math.random()*0.3);});
+ return scores.indexOf(Math.max.apply(null,scores));
+}
+function botArrange(seat){
+ var isDany=G.seats[seat].role==="dany";
+ var diff=G.settings.difficulty;
+ var goal=G.target;
+ if(isDany&&Math.random()<(diff==="簡單"?0.35:diff==="中等"?0.55:0.75)){
+   var others=[0,1,2,3,4].filter(function(i){return i!==G.target});
+   goal=others[Math.floor(Math.random()*others.length)];
+ }
+ var scored=G.hand.map(function(id){
+   var tags=IDEAS[G.idea][goal][1].split(" "),s=0;
+   MEMORIES[id].tags.forEach(function(t){if(tags.indexOf(t)>=0)s+=2;});
+   if(isDany&&goal!==G.target){var tt=IDEAS[G.idea][G.target][1].split(" ");MEMORIES[id].tags.forEach(function(t){if(tt.indexOf(t)>=0)s-=1.5;});}
+   return{id:id,s:s+Math.random()*(diff==="專家"?0.2:1)};
+ }).sort(function(a,b){return b.s-a.s});
+ var take=scored.filter(function(x){return x.s>0}).slice(0,diff==="簡單"?3:5);
+ if(!take.length)take=scored.slice(0,2);
+ if(isDany&&Math.random()<0.2&&take.length>1)take=take.slice(0,take.length-1);
+ var rot={},down={};
+ take.forEach(function(x){rot[x.id]=[-8,-4,0,0,4,8][Math.floor(Math.random()*6)];});
+ presentCards(seat,take.map(function(x){return x.id}),rot,down);
+}
+function botStep(){
+ if(!C.isHost||!G||!G.started)return;
+ if(G.phase==="arrange"&&isBotSeat(G.active)){botArrange(G.active);return;}
+ if(G.phase==="discuss"){
+   var pending=G.seats.map(function(s,i){return i}).filter(function(i){return i!==G.active&&i!==G.decider&&isBotSeat(i)&&G.poll[i]==null});
+   if(pending.length){var i=pending[0];G.poll[i]=guessWord(G.presented,G.idea,G.settings.difficulty);broadcast();scheduleBots();return;}
+   if(isBotSeat(G.decider)){
+     var humanPending=G.seats.some(function(s,i){return i!==G.active&&i!==G.decider&&!isBotSeat(i)&&G.poll[i]==null});
+     if(humanPending){scheduleBots();return;}
+     var pick=guessWord(G.presented,G.idea,G.settings.difficulty);
+     var pollVals=Object.values(G.poll);
+     if(pollVals.length&&G.settings.difficulty!=="簡單"){
+       var tally={};pollVals.forEach(function(v){tally[v]=(tally[v]||0)+1});
+       var maj=+Object.keys(tally).sort(function(a,b){return tally[b]-tally[a]})[0];
+       if(tally[maj]>=2)pick=maj;
+     }
+     if(G.seats[G.decider].role==="dany"&&Math.random()<(G.settings.difficulty==="簡單"?0.3:0.5)){
+       var others=[0,1,2,3,4].filter(function(x){return x!==pick});pick=others[Math.floor(Math.random()*others.length)];
+     }
+     decide(G.decider,pick);return;
+   }
+   return;
+ }
+ if(G.phase==="reveal"&&isBotSeat(G.active)){continueNext(G.active);return;}
+ if(G.phase==="vote"){
+   var cand=G.voteCandidates||G.seats.map(function(s,i){return i});
+   var pending2=G.seats.map(function(s,i){return i}).filter(function(i){return isBotSeat(i)&&G.votes[i]==null});
+   if(pending2.length){
+     var me=pending2[0],target;
+     if(G.seats[me].role==="dany"){
+       var opts=cand.filter(function(i){return i!==me});target=opts[Math.floor(Math.random()*opts.length)];
+     }else{
+       /* 依公開紀錄懷疑：當行動/決定人格時失敗次數（公開資訊） */
+       var susp={};cand.forEach(function(i){susp[i]=Math.random()*1.5});
+       (G.suspicion||[]).forEach(function(x){if(susp[x]!=null)susp[x]+=1;});
+       target=cand.filter(function(i){return i!==me}).sort(function(a,b){return susp[b]-susp[a]})[0];
+     }
+     castVote(me,target);return;
+   }
+ }
+}
+/* 記錄公開懷疑線索（失敗輪的行動+決定人格） */
+var _decide=decide;
+decide=function(seat,idx){var was=G.phase;_decide(seat,idx);if(was==="discuss"&&G.lastResult&&!G.lastResult.ok){G.suspicion=(G.suspicion||[]).concat([G.lastResult.active,G.lastResult.decider]);}};
+/* ===== 連線 ===== */
+function makeCode(){var s="";var ch="ABCDEFGHJKMNPQRSTUVWXYZ23456789";for(var i=0;i<5;i++)s+=ch[Math.floor(Math.random()*ch.length)];return s}
+function peerId(code){return PEER_PREFIX+code.toLowerCase()}
+function destroyPeer(){try{if(C.peer)C.peer.destroy()}catch(e){}C.peer=null;C.conns={};C.hostConn=null;}
+function createRoom(solo){
+ C.name=($("#nick")?$("#nick").value:C.name).trim()||"玩家";localStorage.setItem("dany-name",C.name);
+ C.solo=!!solo;C.isHost=true;C.mySeat=0;C.code=solo?"單人":makeCode();
+ G=newGameState(defaultSettings());
+ G.seats=[{name:C.name,bot:false,connected:true,ready:false,role:null}];
+ fillBots();C.screen="room";C.msg="";
+ if(solo){G.seats[0].ready=true;startGame();return;}
+ setupHostPeer();render();saveRestore();
+}
+function setupHostPeer(){
+ destroyPeer();
+ C.peer=new Peer(peerId(C.code),{config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}]},pingInterval:3000});
+ C.peer.on("connection",function(conn){
+   conn.on("open",function(){});
+   conn.on("data",function(d){hostOnData(conn,d);});
+   conn.on("close",function(){
+     var seat=conn._seat;delete C.conns[conn.peer];
+     if(seat!=null&&G.seats[seat]&&!G.seats[seat].bot){G.seats[seat].connected=false;logAct(seatName(seat)+" 斷線，機器人暫時接手。");broadcast();scheduleBots();}
+   });
+ });
+ C.peer.on("disconnected",function(){try{C.peer.reconnect()}catch(e){}});
+ C.peer.on("error",function(e){if(e.type==="unavailable-id"){C.code=makeCode();setupHostPeer();render();}});
+}
+function hostOnData(conn,d){
+ if(d.t==="join"){
+   var name=String(d.name||"玩家").slice(0,16);
+   /* 同名接回原座位 */
+   var idx=G.seats.findIndex(function(s){return !s.bot&&s.name===name&&!s.connected});
+   if(idx<0&&G.phase==="lobby"){
+     idx=G.seats.findIndex(function(s){return s.bot});
+     if(idx>=0)G.seats[idx]={name:name,bot:false,connected:true,ready:false,role:null};
+   }
+   if(idx<0){conn.send({t:"reject",msg:G.started?"遊戲已開始，找不到你的原座位（名字要一樣才能接回）":"房間已滿"});return;}
+   G.seats[idx].connected=true;conn._seat=idx;C.conns[conn.peer]=conn;
+   conn.send({t:"joined",seat:idx,code:C.code});
+   logAct(name+" 加入房間。");broadcast();scheduleBots();return;
+ }
+ if(d.t==="act"&&conn._seat!=null)hostAction(conn._seat,d.a);
+}
+function joinRoom(code,name,attempt){
+ C.name=(name||"玩家").trim()||"玩家";localStorage.setItem("dany-name",C.name);
+ C.code=code.toUpperCase().trim();C.isHost=false;C.solo=false;C.joinCancel=false;
+ C.joining=attempt||1;C.screen="joining";render();
+ destroyPeer();
+ C.peer=new Peer(undefined,{config:{iceServers:[{urls:"stun:stun.l.google.com:19302"}]},pingInterval:3000});
+ C.peer.on("open",function(){
+   var conn=C.peer.connect(peerId(C.code),{reliable:true});C.hostConn=conn;
+   var done=false;
+   conn.on("open",function(){conn.send({t:"join",name:C.name});});
+   conn.on("data",function(d){
+     if(d.t==="joined"){done=true;C.mySeat=d.seat;C.screen="room";C.joining=0;saveRestore();}
+     else if(d.t==="state"){G=d.g;C.mySeat=d.g.viewer;render();saveRestore();}
+     else if(d.t==="reject"){done=true;C.screen="home";C.msg=d.msg;clearRestore();render();}
+     else if(d.t==="kicked"){C.screen="home";C.msg="你已被房主移出房間。";G=null;clearRestore();destroyPeer();render();}
+   });
+   conn.on("close",function(){
+     if(C.screen==="room"&&!C.joinCancel){C.msg="與房主連線中斷，自動重連中…";setTimeout(function(){if(!C.joinCancel)joinRoom(C.code,C.name,1);},1500);render();}
+   });
+   setTimeout(function(){
+     if(!done&&!C.joinCancel&&C.screen==="joining"){
+       if(C.joining<5)joinRoom(C.code,C.name,C.joining+1);
+       else{C.screen="home";C.msg="找不到房間，請確認房間碼、房主頁面有開著。";render();}
+     }
+   },4000);
+ });
+ C.peer.on("error",function(){
+   if(C.screen==="joining"&&!C.joinCancel){
+     if(C.joining<5)setTimeout(function(){joinRoom(C.code,C.name,C.joining+1)},800);
+     else{C.screen="home";C.msg="找不到房間，請確認房間碼。";render();}
+   }
+ });
+}
+function leaveRoom(){
+ C.joinCancel=true;clearRestore();destroyPeer();
+ G=null;C.screen="home";C.msg="";C.note="";render();
+}
+/* 切背景自動重連 */
+["visibilitychange","pageshow","focus","online"].forEach(function(ev){
+ window.addEventListener(ev,function(){
+   if(document.visibilityState&&document.visibilityState!=="visible")return;
+   if(C.isHost&&!C.solo&&C.peer&&C.peer.disconnected){try{C.peer.reconnect()}catch(e){}}
+   if(C.isHost&&!C.solo&&(!C.peer||C.peer.destroyed)&&C.screen==="room")setupHostPeer();
+ });
+});
+setInterval(function(){if(C.isHost&&!C.solo&&C.peer&&C.peer.disconnected){try{C.peer.reconnect()}catch(e){}}},5000);
+/* ===== 重新整理留在原房間 ===== */
+var RESTORE_KEY=PEER_PREFIX+"refresh-restore-v1";
+function saveRestore(){
+ try{
+  if(C.screen!=="room"||!G)return;
+  if(C.isHost)sessionStorage.setItem(RESTORE_KEY,JSON.stringify({host:true,solo:C.solo,code:C.code,name:C.name,g:G}));
+  else sessionStorage.setItem(RESTORE_KEY,JSON.stringify({host:false,code:C.code,name:C.name,note:C.note}));
+ }catch(e){}
+}
+function clearRestore(){try{sessionStorage.removeItem(RESTORE_KEY)}catch(e){}}
+function tryRestore(){
+ try{
+  var raw=sessionStorage.getItem(RESTORE_KEY);if(!raw)return false;
+  var r=JSON.parse(raw);
+  var q=new URLSearchParams(location.search).get("room");
+  if(q&&r.code&&q.toUpperCase()!==r.code.toUpperCase())return false;
+  C.name=r.name||C.name;
+  if(r.host){
+    C.isHost=true;C.solo=r.solo;C.code=r.code;C.mySeat=0;G=r.g;C.screen="room";
+    Object.keys(C.conns).length=0;
+    G.seats.forEach(function(s,i){if(i!==0&&!s.bot)s.connected=false;});
+    if(!C.solo)setupHostPeer();
+    render();scheduleBots();return true;
+  }else if(r.code){
+    C.note=r.note||"";joinRoom(r.code,r.name,1);return true;
+  }
+ }catch(e){}
+ return false;
+}
+/* ===== 畫面 ===== */
+var RULES_HTML='<h3>完整規則</h3><div class="body">'
++'<p><b>人數：</b>3–8 人，約 30 分鐘。朋友用房間碼加入、不用帳號；房主頁面要保持開啟（隱藏身分只存在房主裝置，房主離線無法由客人接手主持）。</p>'
++'<p><b>身分：</b>每人秘密抽一張人格牌：只有 1 人是<b>達尼（主人格）</b>，其餘是<b>次人格</b>。次人格要正確溝通 6 次統合成功；達尼要暗中搗蛋讓大家猜錯，而且不能洩漏身分。</p>'
++'<p><b>準備：</b>記憶牌隨機取 30 張（房主可改 35／40 張變體），思想牌 37 張、選擇牌 1–5。</p>'
++'<p><b>每輪：</b>①行動人格翻開思想牌（5 個詞公開），秘密抽選擇牌決定題目詞，再秘密抽 7 張記憶牌。②用 0–7 張記憶牌呈現情境：可分散、堆疊、旋轉、部分重疊或蓋牌；未用的牌放回牌庫洗勻，用過的移出遊戲。③其他人格看圖討論（行動人格不能說話或提示，聊天室也會鎖住）。④行動人格右邊的<b>決定人格</b>有最終決定權，宣告答案。⑤公布答案：猜對思想牌放右邊（成功），猜錯放左邊（失敗）。下一輪行動人格往左傳一位，原行動人格成為決定人格。</p>'
++'<p><b>結束：</b>成功 6 次，次人格直接獲勝。失敗 3 次、或記憶牌庫少於 7 張，進入<b>最終纏鬥</b>：大家討論後同時投票指出達尼，平票就在平票者之間重投；殺死達尼次人格獲勝，殺死次人格則達尼獲勝。</p>'
++'<p><b>行動人格守則：</b>不能說話、手勢或指牌面局部；只能用記憶牌創作；被問時要能解釋自己的創作。</p>'
++'<p><b>網頁版說明：</b>思想詞組與記憶圖案為原創重繪；討論用聊天室＋意向投票，決定人格仍可不照多數。機器人只依公開圖案與公開紀錄判斷（達尼機器人只知道自己的身分）。重新整理會留在原房間／遊戲；切背景回前景會自動重連同一房間碼，但手機系統可能凍結背景頁面，無法保證背景期間一直連著。</p></div>';
+function coverArt(){
+ return '<svg class="art" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice">'
+ +'<rect width="800" height="600" fill="#111"/>'
+ +'<circle cx="400" cy="255" r="175" fill="none" stroke="#e8e2d2" stroke-width="3"/>'
+ +'<path d="M400 80 a175 175 0 1 0 0 350 a140 140 0 1 1 0-350" fill="#1d1d1d" stroke="#888"/>'
+ +'<ellipse cx="345" cy="235" rx="34" ry="20" fill="#f2ead2"/><circle cx="345" cy="235" r="9" fill="#111"/>'
+ +'<ellipse cx="465" cy="235" rx="34" ry="20" fill="none" stroke="#f2ead2" stroke-width="3"/><circle cx="465" cy="235" r="9" fill="#f2ead2"/>'
+ +'<path d="M345 345 Q400 315 465 350" fill="none" stroke="#c9971c" stroke-width="5" stroke-linecap="round"/>'
+ +'<g fill="#ddd" font-size="42"><text x="120" y="150">🌙</text><text x="640" y="140">🔑</text><text x="150" y="470">🕯️</text><text x="620" y="480">🐺</text></g>'
+ +'<g stroke="#555"><path d="M0 520 Q200 470 400 520 T800 520" fill="none"/><path d="M0 90 Q200 140 400 90 T800 90" fill="none"/></g></svg>';
+}
+function sheetHtml(){
+ if(!C.sheet)return"";
+ var inner="";
+ if(C.sheet==="guide")inner=RULES_HTML;
+ else if(C.sheet==="settings"){
+  inner='<h3>⚙️ 設定</h3><p>主題：<button onclick="setTheme(\'light\')">淺色（白底黑字）</button> <button onclick="setTheme(\'dark\')">深色（黑底白字）</button></p>'
+  +'<p>音效：<button onclick="toggleSound()">'+(soundOn?"開":"關")+'</button> 音量 <input type="range" min="0" max="100" value="'+volume+'" onchange="setVol(this.value)"></p>'
+  +'<p>減少動畫：<button onclick="toggleRM()">'+(reduceMotion?"開":"關")+'</button></p>';
+ }
+ return '<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="box">'+inner+'<p><button class="gold" onclick="closeSheet()">關閉</button></p></div></div>';
+}
+function closeSheet(){C.sheet=null;render()}
+function setTheme(t){theme=t;localStorage.setItem("bg-theme",t);applyTheme();render()}
+function toggleSound(){soundOn=!soundOn;localStorage.setItem("dany-sound",soundOn?"1":"0");render()}
+function setVol(v){volume=+v;localStorage.setItem("dany-vol",v)}
+function toggleRM(){reduceMotion=!reduceMotion;localStorage.setItem("dany-rm",reduceMotion?"1":"0");render()}
+function renderHome(){
+ var q=new URLSearchParams(location.search).get("room")||"";
+ $("#app").innerHTML='<div id="cover">'+coverArt()
+ +'<div class="corner"><button title="玩法指南" onclick="C.sheet=\'guide\';render()">📖</button><button title="設定" onclick="C.sheet=\'settings\';render()">⚙️</button></div>'
+ +'<div class="inner"><h1>達尼的次人格</h1><div class="sub">D A N Y</div>'
+ +'<p class="desc">次人格們正在統合，想侵占達尼的身體；達尼藏在其中搗蛋。用黑白記憶圖案表達抽象詞語，猜對 6 次統合成功，猜錯 3 次就投票找出達尼！3–8 人。</p>'
+ +(C.msg?'<p style="color:#ffb3b3">'+esc(C.msg)+'</p>':"")
+ +'<input id="nick" maxlength="16" placeholder="你的暱稱" value="'+esc(C.name)+'">'
+ +'<div class="coverbtns"><button class="gold" onclick="createRoom(false)">建立房間</button>'
+ +'<div class="rowflex" style="justify-content:center"><input id="joincode" placeholder="房間碼" value="'+esc(q)+'" style="width:150px;text-align:center;text-transform:uppercase"><button class="darkbtn" onclick="joinFromHome()">加入房間</button></div>'
+ +'<button onclick="createRoom(true)">快速單人（機器人補位，馬上開始）</button></div>'
+ +'<p class="small" style="color:#bbb;margin-top:16px">朋友不用帳號，輸入房間碼就能加入；房主頁面要保持開啟。</p>'
+ +'</div></div>'+sheetHtml();
+}
+function joinFromHome(){
+ var code=$("#joincode").value.trim();if(!code){C.msg="請輸入房間碼";render();return;}
+ joinRoom(code,$("#nick").value,1);
+}
+function copyText(t,btn){try{navigator.clipboard.writeText(t);if(btn)btn.textContent="已複製✓";}catch(e){prompt("複製：",t)}}
+function playersHtml(){
+ return '<div class="players">'+G.seats.map(function(s,i){
+  var tags="";
+  if(G.started&&i===G.active)tags+='<span class="badge gold">行動人格</span>';
+  if(G.started&&i===G.decider)tags+='<span class="badge">決定人格</span>';
+  if(s.bot)tags+='<span class="badge">機器人</span>';
+  else if(!s.connected)tags+='<span class="badge red">斷線</span>';
+  if(G.phase==="lobby")tags+='<span class="badge">'+(s.ready?"已準備✓":"未準備")+'</span>';
+  var role="";
+  if(i===C.mySeat&&s.role)role=s.role==="dany"?"🕯️ 你是達尼（主人格）":"👥 你是次人格";
+  if(G.phase==="over"&&s.role)role=s.role==="dany"?"🕯️ 達尼":"👥 次人格";
+  var poll=G.phase==="discuss"&&G.poll[i]!=null?'<div class="small">意向：'+esc(IDEAS[G.idea][G.poll[i]][0])+'</div>':"";
+  var kick=(C.isHost&&i!==0)?'<button class="tinybtn" onclick="sendAction({k:\'kick\',target:'+i+'})">踢出</button>':"";
+  return '<div class="pcard'+(G.started&&i===G.active?" act":"")+(G.started&&i===G.decider?" dec":"")+'"><div class="nm">'+(i===C.mySeat?"⭐":"")+esc(s.name)+'</div><div class="role">'+role+'</div>'+tags+poll+' '+kick+'</div>';
+ }).join("")+'</div>';
+}
+function wordsHtml(clickable){
+ var pollCount=[0,0,0,0,0];Object.values(G.poll||{}).forEach(function(v){pollCount[v]++});
+ return '<div class="words">'+IDEAS[G.idea].map(function(w,i){
+  var cls="word";
+  if(G.poll[C.mySeat]===i)cls+=" mine";
+  if((G.phase==="reveal"||G.phase==="over")&&G.lastResult&&G.lastResult.target===i)cls+=" ans";
+  if(C.mySeat===G.active&&G.target===i&&(G.phase==="arrange"||G.phase==="discuss"))cls+=" target";
+  var inner='<span class="no">'+(i+1)+'</span>'+esc(w[0])+'<span class="polln">'+(pollCount[i]?"意向 ×"+pollCount[i]:"")+'</span>';
+  return clickable?'<button class="'+cls+'" onclick="'+clickable+'('+i+')">'+inner+'</button>':'<div class="'+cls+'">'+inner+'</div>';
+ }).join("")+'</div>';
+}
+function scoreHtml(){
+ return '<div class="scorebar"><span>✅ 成功 <span class="dots">'+"●".repeat(G.success)+"○".repeat(Math.max(0,6-G.success))+'</span> '+G.success+'/6</span>'
+ +'<span>❌ 失敗 <span class="dots">'+"●".repeat(G.fail)+"○".repeat(Math.max(0,3-G.fail))+'</span> '+G.fail+'/3</span>'
+ +'<span class="pill">記憶牌庫 '+G.memDeck.length+' 張</span><span class="pill">第 '+G.round+' 輪</span></div>';
+}
+function lobbyHtml(){
+ var s=G.settings,host=C.isHost;
+ function opts(vals,cur){return vals.map(function(v){return '<option '+(String(v)===String(cur)?"selected":"")+'>'+v+'</option>'}).join("")}
+ var settings=host?'<div class="panel"><h3>房主設定</h3><div class="rowflex">'
+  +'<label>人數 <select id="setPlayers">'+opts([3,4,5,6,7,8],s.players)+'</select></label>'
+  +'<label>記憶牌 <select id="setDeck">'+opts([30,35,40],s.deck)+'</select> 張</label>'
+  +'<label>機器人難度 <select id="setDiff">'+opts(["簡單","中等","困難","專家"],s.difficulty)+'</select></label>'
+  +'<label>機器人速度 <select id="setSpeed">'+opts(["超慢","慢","中","快"],s.speed)+'</select></label>'
+  +'<button class="gold" onclick="applySettings()">套用設定</button></div>'
+  +'<p class="small">空位由機器人補滿；改設定會取消大家的準備。</p></div>'
+  :'<div class="panel"><h3>設定</h3><p>'+s.players+' 人・記憶牌 '+s.deck+' 張・機器人 '+esc(s.difficulty)+'／速度 '+esc(s.speed)+'</p></div>';
+ var me=G.seats[C.mySeat];
+ return settings+'<div class="panel" style="text-align:center">'
+ +(G.countdown?'<div class="bigmsg">'+G.countdown+' 秒後開始…</div>':"")
+ +'<button class="gold" style="font-size:18px;padding:12px 30px" onclick="sendAction({k:\'ready\',v:'+!(me&&me.ready)+'})">'+(me&&me.ready?"取消準備":"我準備好了")+'</button>'
+ +'<p class="small">所有真人按準備、座位坐滿（機器人補位）後倒數 3 秒開始。</p></div>';
+}
+function applySettings(){
+ sendAction({k:"settings",v:{players:+$("#setPlayers").value,deck:+$("#setDeck").value,difficulty:$("#setDiff").value,speed:$("#setSpeed").value}});
+}
+function arrangeHtml(){
+ if(C.mySeat!==G.active){
+   return '<div class="panel" style="text-align:center"><div class="bigmsg">🧠 '+esc(seatName(G.active))+' 正在用記憶牌創作…</div><p class="small">思想牌 5 個詞在上方；行動人格的題目和手牌只有他看得到。</p></div>';
+ }
+ var sel=C.localSel;
+ var hand='<div class="memrow hand">'+G.hand.map(function(id){
+   var ord=sel.indexOf(id)+1;
+   return '<div class="slot" onclick="toggleSel('+id+')">'+memHtml(id,{pick:ord>0,ord:ord||0,rot:C.localRot[id]||0,down:!!C.localDown[id]})
+   +(ord?'<div class="cardctl"><button onclick="event.stopPropagation();rotCard('+id+')">旋轉</button><button onclick="event.stopPropagation();flipCard('+id+')">'+(C.localDown[id]?"翻開":"蓋牌")+'</button></div>':"")
+   +'</div>';
+ }).join("")+'</div>';
+ return '<div class="panel"><h3>🎨 你是行動人格，題目是「'+esc(IDEAS[G.idea][G.target][0])+'」（紅框）</h3>'
+ +'<p class="small">點選 0–7 張記憶牌（順序就是呈現順序），可旋轉、蓋牌、部分重疊。呈現後你不能說話或提示。'+(G.seats[C.mySeat].role==="dany"?"你是達尼：可以暗中誤導，但別太明顯！":"")+'</p>'
+ +hand+'<div style="text-align:center"><button class="gold" style="font-size:18px;padding:12px 34px" onclick="doPresent()">呈現情境（用 '+sel.length+' 張）</button></div></div>';
+}
+function toggleSel(id){var i=C.localSel.indexOf(id);if(i>=0)C.localSel.splice(i,1);else C.localSel.push(id);render();}
+function rotCard(id){C.localRot[id]=((C.localRot[id]||0)+8)%360;if(C.localRot[id]>24)C.localRot[id]=-16;render();}
+function flipCard(id){C.localDown[id]=!C.localDown[id];render();}
+function doPresent(){sendAction({k:"present",sel:C.localSel.slice(),rot:C.localRot,down:C.localDown});C.localSel=[];C.localRot={};C.localDown={};}
+function presentedHtml(){
+ if(!G.presented.length)return '<div class="panel" style="text-align:center"><div class="bigmsg">（行動人格一張牌都沒用）</div></div>';
+ return '<div class="panel"><h3 style="text-align:center">🖼️ 記憶情境</h3><div class="memrow">'
+  +G.presented.map(function(p,i){return memHtml(p.id,{rot:p.rot,down:p.down,dy:p.dy,z:i+1})}).join("")+'</div></div>';
+}
+function discussHtml(){
+ var h=presentedHtml();
+ if(C.mySeat===G.active){
+   h+='<div class="panel" style="text-align:center"><p>🤫 你是行動人格，不能說話或提示，等大家討論、決定人格作答。</p></div>';
+ }else if(C.mySeat===G.decider){
+   h+='<div class="panel" style="text-align:center"><h3>⚖️ 你是決定人格，最終答案由你決定</h3><p class="small">先點上方詞語表達意向，確定後按下面宣告答案（不能改）。</p>'
+   +'<div class="rowflex" style="justify-content:center">'+IDEAS[G.idea].map(function(w,i){return '<button class="gold" onclick="if(confirm(\'宣告答案「'+esc(w[0])+'」？\'))sendAction({k:\'decide\',idx:'+i+'})">宣告：'+esc(w[0])+'</button>'}).join("")+'</div></div>';
+ }else{
+   h+='<div class="panel" style="text-align:center"><p>💬 點上方詞語表達你的意向，在聊天室討論說服決定人格。</p></div>';
+ }
+ return h;
+}
+function revealHtml(){
+ var r=G.lastResult;
+ return presentedHtml()+'<div class="panel" style="text-align:center"><div class="bigmsg">'+(r.ok?"✅ 猜對了！":"❌ 猜錯了")+'</div>'
+ +'<p>答案是「<b>'+esc(IDEAS[G.idea][r.target][0])+'</b>」，'+esc(seatName(r.decider))+' 選了「'+esc(IDEAS[G.idea][r.answer][0])+'」。</p>'
+ +(C.mySeat===G.active||isBotSeat(G.active)?'<button class="gold" onclick="sendAction({k:\'continue\'})">下一輪</button>':'<p class="small">等行動人格按下一輪…</p>')
+ +'</div>';
+}
+function voteHtml(){
+ var cand=G.voteCandidates||G.seats.map(function(s,i){return i});
+ var voted=G.phase==="vote"&&(C.isHost?G.votes[C.mySeat]!=null:false);
+ return '<div class="panel" style="text-align:center"><div class="bigmsg">⚔️ 最終纏鬥'+(G.voteRound>1?"（重投）":"")+'</div>'
+ +'<p>討論後投票：誰是達尼？已投 '+(G.voteCount!=null?G.voteCount:Object.keys(G.votes||{}).length)+'/'+G.settings.players+'。票最高者死亡，平票重投。</p>'
+ +'<div class="rowflex" style="justify-content:center">'+cand.filter(function(i){return i!==C.mySeat}).map(function(i){
+   return '<button class="darkbtn" onclick="if(confirm(\'投票指出 '+esc(seatName(i))+' 是達尼？\'))sendAction({k:\'vote\',target:'+i+'})">指出 '+esc(seatName(i))+'</button>';
+ }).join("")+'</div><p class="small">投票在全員投完前不公開；可以改票。</p></div>';
+}
+function overHtml(){
+ var dany=G.seats.findIndex(function(s){return s.role==="dany"});
+ return '<div class="panel" style="text-align:center"><div class="bigmsg">'+(G.winner==="sub"?"👥 次人格獲勝！":"🕯️ 達尼獲勝！")+'</div>'
+ +'<p>達尼是 <b>'+esc(seatName(dany))+'</b>。成功 '+G.success+' 次、失敗 '+G.fail+' 次。</p>'
+ +(C.isHost?'<button class="gold" onclick="sendAction({k:\'restart\'})">回到準備房再來一局</button>':'<p class="small">等房主開下一局…</p>')
+ +'</div>';
+}
+function chatHtml(){
+ var locked=G.started&&(G.phase==="arrange"||G.phase==="discuss")&&C.mySeat===G.active;
+ return '<div class="panel"><h3>💬 玩家聊天室</h3><div class="chatbox" id="chatbox">'
+ +G.chat.map(function(m){return '<div class="'+(m.seat===C.mySeat?"me":"")+'"><b>'+esc(m.name)+'：</b>'+esc(m.text)+'</div>'}).join("")
+ +'</div><div class="rowflex" style="margin-top:8px"><input type="text" id="chatin" placeholder="'+(locked?"行動人格現在不能說話":"輸入訊息，Enter 送出")+'" '+(locked?"disabled":"")+' value="'+esc(C.chatDraft)+'" oninput="C.chatDraft=this.value" onkeydown="if(event.key===\'Enter\')sendChat()">'
+ +'<button onclick="sendChat()" '+(locked?"disabled":"")+'>送出</button></div></div>';
+}
+function sendChat(){var v=($("#chatin")?$("#chatin").value:"").trim();if(!v)return;C.chatDraft="";sendAction({k:"chat",text:v});}
+function renderRoom(){
+ var invite=location.origin+location.pathname+"?room="+C.code;
+ var head='<div class="wrap"><div class="topbar"><b style="font-size:20px">達尼的次人格</b>'
+ +(C.solo?'<span class="pill">快速單人</span>':'<span class="pill">房間碼 <b>'+esc(C.code)+'</b></span><button class="tinybtn" onclick="copyText(\''+C.code+'\',this)">複製房間碼</button><button class="tinybtn" onclick="copyText(\''+invite+'\',this)">複製邀請連結</button>')
+ +'<span class="sp"></span>'
+ +'<button class="tinybtn" onclick="C.sheet=\'guide\';render()">📖 玩法</button>'
+ +'<button class="tinybtn" onclick="setTheme(theme===\'dark\'?\'light\':\'dark\')">'+(theme==="dark"?"淺色":"深色")+'</button>'
+ +(C.isHost&&G.started&&G.phase!=="over"?'<button class="tinybtn" onclick="if(confirm(\'中止遊戲回到準備房？\'))sendAction({k:\'restart\'})">中止遊戲</button>':"")
+ +'<button class="tinybtn" onclick="if(confirm(\'離開房間？\'))leaveRoom()">離開房間</button></div>'
+ +(C.msg?'<p style="color:var(--bad)">'+esc(C.msg)+'</p>':"")
+ +'<p class="pill" style="display:block;margin:10px 0">📌 上一位玩家行動：'+esc(G.lastAction||"—")+'</p>'
+ +playersHtml();
+ var body="";
+ if(G.phase==="lobby")body=lobbyHtml();
+ else{
+   body=scoreHtml();
+   if(G.idea!=null&&(G.phase==="arrange"||G.phase==="discuss"||G.phase==="reveal"))
+     body+=wordsHtml(G.phase==="discuss"&&C.mySeat!==G.active?"pollPick":null);
+   if(G.phase==="arrange")body+=arrangeHtml();
+   else if(G.phase==="discuss")body+=discussHtml();
+   else if(G.phase==="reveal")body+=revealHtml();
+   else if(G.phase==="vote")body+=voteHtml();
+   else if(G.phase==="over")body+=overHtml();
+ }
+ var notes='<div class="panel"><h3>📝 私人筆記（只有自己看得到）</h3><textarea placeholder="懷疑誰是達尼、每輪線索…" oninput="C.note=this.value;saveRestore()">'+esc(C.note)+'</textarea></div>';
+ $("#app").innerHTML=head+body+chatHtml()+notes
+  +'<details class="rules panel"><summary>完整規則</summary>'+RULES_HTML+'</details></div>'+sheetHtml();
+ var cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight;
+ var ci=$("#chatin");if(ci&&document.activeElement&&document.activeElement.id==="chatin")ci.focus();
+}
+function pollPick(i){sendAction({k:"poll",idx:i});}
+function render(){
+ var y=window.scrollY;
+ if(C.screen==="home")renderHome();
+ else if(C.screen==="joining"){
+   $("#app").innerHTML='<div class="wrap" style="text-align:center;padding-top:18vh"><div class="bigmsg">加入房間 '+esc(C.code)+' 中…</div><p>第 '+C.joining+' 次嘗試</p><button onclick="C.joinCancel=true;leaveRoom()">取消加入</button></div>';
+ }
+ else if(C.screen==="room"&&G)renderRoom();
+ window.scrollTo(0,y);
+}
+/* scroll-preserve-v1 */
+(function(){var lastY=0;window.addEventListener("scroll",function(){lastY=window.scrollY},{passive:true});window._keepScroll=function(){return lastY};})();
+if(!tryRestore())render();
+</script>
+</body></html>
